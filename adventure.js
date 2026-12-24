@@ -1,7 +1,7 @@
 // Aventura: motivos para salir y para volver. Evento del día, rastros, manadas, reto semanal,
 // maestría, colecciones, primeros pasos y combate por estrellas. Nada se pierde por no entrar y nada se paga.
 const G=()=>S.go;
-(()=>{const g=S.go,d={count:{},sets:{},prints:1,printDay:'',trail:null,week:null,firstCatch:'',firstSpin:'',combo:0,best:0,guide:null,swarmAt:0,love:{},petDay:'',riddle:{day:'',done:0,p:null},wise:0,log:{day:'',caught:0,spins:0,walk:0,prev:null}};for(const k in d)if(g[k]===undefined)g[k]=d[k]})();
+(()=>{const g=S.go,d={count:{},sets:{},prints:1,printDay:'',trail:null,week:null,firstCatch:'',firstSpin:'',combo:0,best:0,guide:null,swarmAt:0,floor:1,exp:[],love:{},petDay:'',riddle:{day:'',done:0,p:null},wise:0,log:{day:'',caught:0,spins:0,walk:0,prev:null}};for(const k in d)if(g[k]===undefined)g[k]=d[k]})();
 // ---------- Evento de cada día de la semana y hora mágica ----------
 const EVENTS=[
  ['Domingo dorado','Las capturas dan el doble de experiencia','sun'],
@@ -132,12 +132,13 @@ function dailyRiddle(){const g=G();if(g.riddle.day!==day())g.riddle={day:day(),d
 // ---------- Pantallas ----------
 SCREENS.aventura=b=>{const g=G(),e=EVENTS[today()],w=week(),l=logDay(),top=WEEK.at(-1)[0],tick=v=>ico(v?'check':'todo');
  b.innerHTML=`<div class="event">${ico(e[2],'big-ico')}<div><b>${e[0]}</b><small>${e[1]}. Además, de 18 a 19 h es la hora mágica.</small></div></div>`+
- (guideLeft().length?`<h3>Primeros pasos</h3>${STEPS.map((s,n)=>{const ok=!guideLeft().includes(n);return`<div class="quest ${ok?'ok':''}"><span>${tick(ok)} ${s.t}</span></div>`}).join('')}`:'')+featHtml()+buddyHtml()+riddleHtml()+
+ (guideLeft().length?`<h3>Primeros pasos</h3>${STEPS.map((s,n)=>{const ok=!guideLeft().includes(n);return`<div class="quest ${ok?'ok':''}"><span>${tick(ok)} ${s.t}</span></div>`}).join('')}`:'')+featHtml()+buddyHtml()+riddleHtml()+towerHtml()+expHtml()+
  `<h3>Rastros misteriosos</h3><div class="item"><div><b>Huellas: ${g.prints}</b><small>${g.trail?'Estás siguiendo un rastro. Mira la flecha del mapa.':'Sigue las huellas andando: al final espera una criatura épica o legendaria que no huye.'}</small></div>${g.trail?'<button id="drop" class="s">Dejarlo</button>':`<button id="trail" ${g.prints?'':'disabled'}>Seguir</button>`}</div><small class="center">Ganas una huella al día y a veces en los santuarios.</small>`+
  `<h3>Reto de la semana: ${(w.m/1000).toFixed(1)} km</h3><div class="weekbar"><u style="width:${Math.min(100,w.m/top*100)}%"></u></div>${WEEK.map(([m,r],n)=>`<div class="quest ${n<w.done?'ok':''}"><span>${tick(n<w.done)} ${m/1000} km</span><small>${rewardList(r)}</small></div>`).join('')}`+
  `<h3>Hoy</h3><div class="quest ${g.firstCatch===day()?'ok':''}"><span>${tick(g.firstCatch===day())} Primera captura: triple premio</span></div><div class="quest ${g.firstSpin===day()?'ok':''}"><span>${tick(g.firstSpin===day())} Primer santuario: orbes extra</span></div>`+
  `<p class="center">Llevas ${l.caught} capturas, ${l.spins} santuarios y ${Math.round(l.walk)} m.${l.prev?`<br><small>La última vez: ${l.prev.caught} capturas y ${Math.round(l.prev.walk)} m.</small>`:''}<br><small>Mejor racha de lanzamientos: ${g.best}</small></p><div class="row"><button id="gosets">Colecciones</button></div>`;
- if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets');if($('pet'))$('pet').onclick=petBuddy;if($('riddle'))$('riddle').onclick=dailyRiddle};
+ if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets');if($('pet'))$('pet').onclick=petBuddy;if($('riddle'))$('riddle').onclick=dailyRiddle;$('tower').onclick=openTower;
+  b.querySelectorAll('[data-send]').forEach(x=>x.onclick=()=>pickExpedition());b.querySelectorAll('[data-back]').forEach(x=>x.onclick=()=>claimExpedition(+x.dataset.back))};
 SCREENS.sets=b=>{b.innerHTML=SETS.map(([name,ids,r],n)=>{const got=ids.filter(has).length,done=G().sets[n];return`<div class="set ${done?'done':''}"><b>${name} <small>${got}/${ids.length}</small></b><div>${ids.map(i=>has(i)?`<img alt="${CARDS[i][0]}" title="${CARDS[i][0]}" src="${creatureImg(i).src}">`:G().seen[i]?`<img alt="Vista" class="dim" src="${creatureImg(i).src}">`:'<i>?</i>').join('')}</div><small>Premio: ${rewardList(r)}</small>${done?`<em>${ICON.check} Completada</em>`:got===ids.length?`<button data-n="${n}">Recoger premio</button>`:''}</div>`}).join('');
  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>claimSet(+x.dataset.n))};
 {const base=openScreen;openScreen=function(n){base(n);if(n==='aventura')$('stitle').textContent='Aventura';if(n==='sets')$('stitle').textContent='Colecciones';
@@ -146,3 +147,38 @@ MEDALS.push(['trails','Sigue las huellas',[1,10,40]],['wise','Aprendiz del mago'
 // Quien ya jugaba recibe una vez el aviso de las novedades
 setTimeout(()=>{try{if(localStorage.getItem('umbralia_news3'))return;const used=S.walk>0||G().stats.caught>0;if(used&&$('modal').style.display==='flex')return;localStorage.setItem('umbralia_news3','1');if(!used||busyScreen())return}catch(e){return}
  show(`<h2>Novedades</h2><p><b>Aventura</b> (en el menú): evento de cada día, criatura del día, enigma del mago y reto semanal.</p><p><b>Rastros:</b> sigue las huellas andando hasta una criatura especial.</p><p><b>Manadas, colecciones, maestría</b> y un compañero que te hace regalos.</p><button id="newsgo">Ver Aventura</button> <button class="s" onclick="hide()">Luego</button>`);$('newsgo').onclick=()=>openScreen('aventura')},2500);
+// ---------- Torre del Umbral: plantas sin fin que se pueden subir desde casa ----------
+const towerHp=n=>Math.round(600*1.16**(n-1)),towerHit=n=>18*1.07**(n-1);
+const towerBoss=n=>{const r=n%10===0?'l':n%5===0?'e':n<4?'c':'r',p=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r&&!evolved(i));return p[chash(n,3,29)*p.length|0]};
+const towerPrize=n=>{const r={dust:80+n*40};if(n%5===0){r.s=3;r.egg=1000}else r.q=4;if(n%10===0)r.print=1;return r};
+const towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div class="item"><img alt="" src="${creatureImg(towerBoss(n)).src}"><div><b>Planta ${n}: ${CARDS[towerBoss(n)][0]}</b><small>Premio: ${rewardList(towerPrize(n))}. Cada planta es más dura: mejora a tu equipo.</small></div><button id="tower">Subir</button></div>`};
+function openTower(){const n=G().floor,boss=towerBoss(n),mine=Object.keys(S.own).map(Number).filter(i=>S.own[i]).sort((a,b)=>power(b)*advantage(b,boss)-power(a)*advantage(a,boss));
+ if(!mine.length)return toast('Primero captura una criatura');RD={spot:{tower:n,name:`Torre del Umbral · planta ${n}`},boss,rar:CARDS[boss][1],team:mine.slice(0,3),mine};closeScreen();$('raid').hidden=false;lobby()}
+function towerEnd(win,n,boss){closeRaid();if(!win){sfx('fail');return show(`<h2>Planta ${n}</h2><p>Aún resiste. Mejora a tus criaturas en el Bestiario o elige las que le hacen daño extra.</p><button onclick="hide()">Vale</button>`)}
+ const r=towerPrize(n),g=G();g.floor=n+1;give(r);gain(30+n*5);g.stats.floors=n;checkMedals();save();sfx('level');burst();draw();
+ show(`<h2>¡Planta ${n} superada!</h2><img class="rboss" alt="" src="${creatureImg(boss).src}"><p class="msg">${rewardList(r)}</p><button onclick="hide();openScreen('aventura')">Seguir</button>`)}
+MEDALS.push(['floors','Escalador de la torre',[5,15,30]]);
+// ---------- Expediciones: las criaturas que no usas salen a buscar cosas mientras no juegas ----------
+const slots=()=>level()>=10?3:level()>=5?2:1;
+const busyCards=()=>G().exp.map(x=>x.i);
+const left=x=>{const m=Math.max(0,Math.ceil((x.end-Date.now())/60000));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
+const expHtml=()=>{const g=G(),rows=g.exp.map((x,n)=>{const ready=Date.now()>=x.end;return`<div class="item"><img alt="" src="${creatureImg(x.i).src}"><div><b>${CARDS[x.i][0]}</b><small>${ready?'¡Ha vuelto con algo!':'Vuelve en '+left(x)}</small></div><button data-back="${n}" ${ready?'':'disabled'}>Recibir</button></div>`});
+ for(let k=g.exp.length;k<slots();k++)rows.push('<div class="item"><div><b>Hueco libre</b><small>Envía una criatura y traerá polvo y esencias. Si no entras, te espera.</small></div><button data-send>Enviar</button></div>');
+ return`<h3>Expediciones</h3>${rows.join('')}${slots()<3?`<small class="center">Otro hueco en el nivel ${slots()<2?5:10}.</small>`:''}`};
+function pickExpedition(){const list=Object.keys(S.own).map(Number).filter(i=>S.own[i]&&!busyCards().includes(i)&&i!==G().buddy).sort((a,b)=>power(b)-power(a));
+ if(!list.length)return toast('No tienes criaturas libres: captura más');
+ show(`<h2>¿Quién va de expedición?</h2><p><small>Cuanto más poder, más polvo trae.</small></p><div class="team">${list.slice(0,20).map(i=>`<button data-i="${i}"><img alt="${CARDS[i][0]}" src="${creatureImg(i).src}"><small>${power(i)}</small></button>`).join('')}</div><button class="s" onclick="hide()">Cancelar</button>`);
+ $('box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;show(`<h2>${CARDS[i][0]}</h2><p>¿Cuánto tiempo?</p><div class="row">${[1,4,8].map(h=>`<button data-h="${h}">${h} h</button>`).join('')}</div><div class="row"><button class="s" onclick="hide()">Cancelar</button></div>`);
+  $('box').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const h=+x.dataset.h;G().exp.push({i,h,end:Date.now()+h*36e5});save();hide();sfx('spin');toast(`${CARDS[i][0]} parte de expedición`);openScreen('aventura')})})}
+function claimExpedition(n){const g=G(),x=g.exp[n];if(!x||Date.now()<x.end)return;g.exp.splice(n,1);
+ const dust=Math.round(x.h*120*(1+power(x.i)/800)),es=x.h+2,r={dust};if(Math.random()<x.h*.05)r.print=1;if(x.h===8&&Math.random()<.5)r.egg=2000;else if(x.h>=4)r.q=x.h*2;
+ give(r);g.ess[x.i]=ess(x.i)+es;gain(x.h*25);save();burst();sfx('win');openScreen('aventura');toast(`${CARDS[x.i][0]} trae: ${rewardList(r)} y ${es} esencias`)}
+let told=0;setInterval(()=>{const n=G().exp.filter(x=>Date.now()>=x.end).length;if(n>told&&!busyScreen())toast('Una expedición ha vuelto: recógela en Aventura');told=n},5000);
+// ---------- Punto rojo: algo espera a que lo recojas ----------
+function pending(){const g=G(),q=g.exp.some(x=>Date.now()>=x.end),t=g.tasks.some(x=>x.have>=TASKS[x.id].n),s=SETS.some(([,ids],n)=>!g.sets[n]&&ids.every(has)),
+ pet=g.buddy!=null&&!!S.own[g.buddy]&&g.petDay!==day(),rid=!(g.riddle.day===day()&&g.riddle.done);return{aventura:q||pet||rid,quests:t,sets:s}}
+function dots(){const p=pending();$('menubtn').classList.toggle('dot-on',p.aventura||p.quests||p.sets);
+ if($('screen').dataset.n!=='menu')return;const names={aventura:'Aventura',sets:'Colecciones',quests:'Misiones'};
+ $('sbody').querySelectorAll('.mgrid button').forEach(b=>{const k=Object.keys(names).find(k=>b.textContent.trim()===names[k]);b.classList.toggle('dot-on',!!(k&&p[k]))})}
+setInterval(()=>{if(!document.hidden)dots()},1500);
+{const base=openScreen;openScreen=function(n){base(n);dots()}}
