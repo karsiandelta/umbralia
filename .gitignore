@@ -1,3 +1,4 @@
 *.jks
 *.apk
 clave.txt
+__pycache__/
