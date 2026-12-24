@@ -48,6 +48,7 @@ function catchBonus(e){const g=G(),lines=[];let xp=0,dust=0,ess=0;const base=XP[
  if(today()===0){xp+=base;lines.push('Domingo dorado: experiencia doble')}if(today()===1){ess+=es;lines.push('Lunes de esencias: esencias dobles')}if(today()===2){dust+=du;lines.push('Martes de polvo: polvo doble')}
  if(e.critical){xp+=50;lines.push('Captura crítica: +50 XP')}
  if(e.special)g.stats.trails=(g.stats.trails||0)+1;
+ if(e.bonus>1.3)advance('great',1);
  logDay().caught++;return{xp,dust,ess,lines}}
 {const base=spinReward;spinReward=function(s){const g=G(),first=g.firstSpin!==day(),got=base(s);logDay().spins++;
  if(first){g.firstSpin=day();got.q+=5;got.l=(got.l||0)+2;g.orbs.q+=5;g.orbs.l+=2;setTimeout(()=>toast('Primer santuario del día: +5 orbes y 2 de luna'),600)}
@@ -104,7 +105,7 @@ function adventureTick(){if(document.hidden)return;const g=G(),now=Date.now();lo
  if(free&&!tooFast()&&g.stats.caught>=3){if(!g.swarmAt||g.swarmAt<now-36e5)g.swarmAt=now+swarmGap()/2;else if(now>g.swarmAt){g.swarmAt=now+swarmGap();swarm()}}
  if(free&&magicHour()&&g.incenseUntil<now+5000){g.incenseUntil=now+6e4}
  if(free)checkGuide();
- const left=guideLeft(),chip=$('guidechip');chip.hidden=!left.length;if(!chip.hidden){const txt=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}`;if(chip.innerHTML!==txt)chip.innerHTML=txt}}
+ const left=guideLeft(),chip=$('guidechip');chip.hidden=!left.length;if(!chip.hidden){const txt=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}`;if(left[0]!==1&&left[0]!==4&&chip.innerHTML!==txt)chip.innerHTML=txt;if(!chip.innerHTML)chip.innerHTML=txt}}
 setInterval(adventureTick,1000);
 {const base=hud;hud=function(){base();if(!note&&!tooFast()&&(gpsOn||PREVIEW)){const e=EVENTS[today()];$('hint').innerHTML=magicHour()?`${ico('sun')} Hora mágica: salen muchas más criaturas`:G().incenseUntil>Date.now()?$('hint').innerHTML:`${ico(e[2])} ${e[0]}`}}}
 // ---------- Criatura del día: sale mucho más y cuenta doble para la maestría ----------
@@ -120,7 +121,7 @@ const hearts=i=>Math.min(5,Math.floor((G().love[i]||0)/1000));
 const buddyHtml=()=>{const b=G().buddy;if(b==null||!S.own[b])return'<p class="center">Elige un compañero en el Bestiario: andará contigo y te traerá regalos.</p>';const h=hearts(b),done=G().petDay===day();
  return`<div class="item"><img id="budimg" alt="" src="${creatureImg(b,S.shiny?.[b]).src}"><div><b>${CARDS[b][0]}</b><small><span class="hearts">${'♥'.repeat(h)}${'♡'.repeat(5-h)}</span> Camina con él para ganar corazones.</small></div><button id="pet">${done?'Acariciar':'Acariciar '+ico('chest')}</button></div>`};
 function petBuddy(){const g=G(),b=g.buddy;sfx('spin');const img=$('budimg');img.classList.remove('jump');void img.offsetWidth;img.classList.add('jump');
- if(g.petDay===day())return toast(`${CARDS[b][0]} está feliz`);g.petDay=day();g.love[b]=(g.love[b]||0)+200;
+ advance('pet',1);if(g.petDay===day())return toast(`${CARDS[b][0]} está feliz`);g.petDay=day();g.love[b]=(g.love[b]||0)+200;
  const gifts=[{q:8},{honey:2},{l:3},{dust:400},{s:1},{incense:1}],r=gifts[rnd(gifts.length)];give(r);if(hearts(b)>=3&&Math.random()<.2&&g.prints<5){g.prints++;toast('¡También ha olfateado una huella misteriosa!')}
  save();burst();toast(`${CARDS[b][0]} te regala: ${rewardList(r)}`);setTimeout(()=>{if($('screen').dataset.n==='aventura'&&!$('screen').hidden)openScreen('aventura')},700)}
 // ---------- El enigma del mago: uno al día, se puede hacer en casa ----------
@@ -155,7 +156,7 @@ const towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div clas
 function openTower(){const n=G().floor,boss=towerBoss(n),mine=Object.keys(S.own).map(Number).filter(i=>S.own[i]).sort((a,b)=>power(b)*advantage(b,boss)-power(a)*advantage(a,boss));
  if(!mine.length)return toast('Primero captura una criatura');RD={spot:{tower:n,name:`Torre del Umbral · planta ${n}`},boss,rar:CARDS[boss][1],team:mine.slice(0,3),mine};closeScreen();$('raid').hidden=false;lobby()}
 function towerEnd(win,n,boss){closeRaid();if(!win){sfx('fail');return show(`<h2>Planta ${n}</h2><p>Aún resiste. Mejora a tus criaturas en el Bestiario o elige las que le hacen daño extra.</p><button onclick="hide()">Vale</button>`)}
- const r=towerPrize(n),g=G();g.floor=n+1;give(r);gain(30+n*5);g.stats.floors=n;checkMedals();save();sfx('level');burst();draw();
+ const r=towerPrize(n),g=G();g.floor=n+1;advance('tower',1);give(r);gain(30+n*5);g.stats.floors=n;checkMedals();save();sfx('level');burst();draw();
  show(`<h2>¡Planta ${n} superada!</h2><img class="rboss" alt="" src="${creatureImg(boss).src}"><p class="msg">${rewardList(r)}</p><button onclick="hide();openScreen('aventura')">Seguir</button>`)}
 MEDALS.push(['floors','Escalador de la torre',[5,15,30]]);
 // ---------- Expediciones: las criaturas que no usas salen a buscar cosas mientras no juegas ----------
@@ -169,7 +170,7 @@ function pickExpedition(){const list=Object.keys(S.own).map(Number).filter(i=>S.
  if(!list.length)return toast('No tienes criaturas libres: captura más');
  show(`<h2>¿Quién va de expedición?</h2><p><small>Cuanto más poder, más polvo trae.</small></p><div class="team">${list.slice(0,20).map(i=>`<button data-i="${i}"><img alt="${CARDS[i][0]}" src="${creatureImg(i).src}"><small>${power(i)}</small></button>`).join('')}</div><button class="s" onclick="hide()">Cancelar</button>`);
  $('box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;show(`<h2>${CARDS[i][0]}</h2><p>¿Cuánto tiempo?</p><div class="row">${[1,4,8].map(h=>`<button data-h="${h}">${h} h</button>`).join('')}</div><div class="row"><button class="s" onclick="hide()">Cancelar</button></div>`);
-  $('box').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const h=+x.dataset.h;G().exp.push({i,h,end:Date.now()+h*36e5});save();hide();sfx('spin');toast(`${CARDS[i][0]} parte de expedición`);openScreen('aventura')})})}
+  $('box').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{const h=+x.dataset.h;G().exp.push({i,h,end:Date.now()+h*36e5});advance('exp',1);save();hide();sfx('spin');toast(`${CARDS[i][0]} parte de expedición`);openScreen('aventura')})})}
 function claimExpedition(n){const g=G(),x=g.exp[n];if(!x||Date.now()<x.end)return;g.exp.splice(n,1);
  const dust=Math.round(x.h*120*(1+power(x.i)/800)),es=x.h+2,r={dust};if(Math.random()<x.h*.05)r.print=1;if(x.h===8&&Math.random()<.5)r.egg=2000;else if(x.h>=4)r.q=x.h*2;
  give(r);g.ess[x.i]=ess(x.i)+es;gain(x.h*25);save();burst();sfx('win');openScreen('aventura');toast(`${CARDS[x.i][0]} trae: ${rewardList(r)} y ${es} esencias`)}
@@ -182,3 +183,38 @@ function dots(){const p=pending();$('menubtn').classList.toggle('dot-on',p.avent
  $('sbody').querySelectorAll('.mgrid button').forEach(b=>{const k=Object.keys(names).find(k=>b.textContent.trim()===names[k]);b.classList.toggle('dot-on',!!(k&&p[k]))})}
 setInterval(()=>{if(!document.hidden)dots()},1500);
 {const base=openScreen;openScreen=function(n){base(n);dots()}}
+// ---------- Misiones distintas cada día: andar y capturar siempre, y dos que van cambiando ----------
+const EXTRA_QUESTS=[['spin','Gira 3 santuarios',3],['solve','Resuelve 2 enigmas (el del mago cuenta)',2],['great','Haz 3 lanzamientos ¡Genial! o mejores',3],['tower','Supera 2 plantas de la torre',2],['pet','Acaricia a tu compañero',1],['exp','Envía una expedición',1]];
+function setQuests(){const n=dayNumber(),a=n%EXTRA_QUESTS.length,b=(a+1+n%(EXTRA_QUESTS.length-1))%EXTRA_QUESTS.length;QUESTS.splice(0,QUESTS.length,['walk','Camina 500 m',500],['catch','Captura 5 criaturas',5],EXTRA_QUESTS[a],EXTRA_QUESTS[b])}
+setQuests();
+{const base=quests;quests=function(){if(!S.q||S.q.day!==day())setQuests();return base()}}
+// ---------- Más enigmas, sin repetir hasta haberlos visto todos ----------
+const RIDDLES=[
+ ['Todos me pisan y yo no piso a nadie; todos preguntan por mí y yo no pregunto por nadie. ¿Qué soy?',['camino','el camino','un camino','calle','la calle'],'Lo usas para llegar.'],
+ ['Tengo hojas y no soy árbol, tengo lomo y no soy caballo. ¿Qué soy?',['libro','el libro','un libro'],'Se lee.'],
+ ['Cuanto más seca, más mojada se queda. ¿Qué es?',['toalla','la toalla','una toalla'],'Está en el baño.'],
+ ['Pasa por el agua y no se moja. ¿Qué es?',['sombra','la sombra','una sombra','luz','la luz'],'Te acompaña al sol.'],
+ ['Sube llena y baja vacía; si no se da prisa, la sopa se enfría. ¿Qué es?',['cuchara','la cuchara','una cuchara'],'Está en la mesa.'],
+ ['Tengo un ojo y no puedo ver. ¿Qué soy?',['aguja','la aguja','una aguja'],'Sirve para coser.'],
+ ['Silbo sin boca, corro sin pies, te doy en la cara y no me ves. ¿Qué soy?',['viento','el viento','aire','el aire'],'Mueve las hojas.'],
+ ['Tengo teclas blancas y negras, pero no abro ninguna puerta. ¿Qué soy?',['piano','el piano','un piano','teclado'],'Hace música.'],
+ ['Si me tienes, quieres contarme; si me cuentas, ya no me tienes. ¿Qué soy?',['secreto','el secreto','un secreto'],'Se dice al oído.'],
+ ['Siempre sube y nunca baja. ¿Qué es?',['edad','la edad','mi edad','los años'],'Se celebra una vez al año.'],
+ ['¿Cuántas veces puedes restar 5 a 25?',['1','una','una vez','una sola','solo una'],'Después de la primera ya no es 25.'],
+ ['Un padre y su hijo suman 36 años. El padre tiene 30 más que el hijo. ¿Cuántos años tiene el hijo?',['3','tres','3 años','tres años'],'No son 6: comprueba la resta.'],
+ ['Hay 3 manzanas y te llevas 2. ¿Cuántas tienes tú?',['2','dos'],'Las que te has llevado.'],
+ ['En cada esquina de un cuarto cuadrado hay un gato, y cada gato ve tres gatos. ¿Cuántos gatos hay?',['4','cuatro'],'Cada uno ve a los otros.'],
+ ['Si ayer fue el día después del lunes, ¿qué día es hoy?',['miercoles'],'Primero averigua qué día fue ayer.'],
+ ['¿Qué número sigue? 1, 4, 9, 16, 25, …',['36'],'1×1, 2×2, 3×3…'],
+ ['¿Qué palabra se escribe «incorrectamente» en todos los diccionarios?',['incorrectamente'],'Lee otra vez la pregunta.'],
+ ['Antes de que se descubriera el Everest, ¿cuál era la montaña más alta del mundo?',['everest','el everest','monte everest','el monte everest'],'Que nadie la conociera no la hacía más baja.'],
+ ['Me alimentas y crezco; me das de beber y muero. ¿Qué soy?',['fuego','el fuego','un fuego','hoguera','la hoguera'],'Da calor.'],
+ ['Tengo cabeza y cola de metal, pero no tengo cuerpo. ¿Qué soy?',['moneda','la moneda','una moneda'],'Se guarda en el bolsillo.'],
+ ['Cuantos más pasos das, más dejas atrás. ¿Qué son?',['huellas','las huellas','pasos','los pasos','pisadas','las pisadas'],'Míralas en la arena.'],
+ ['Se rompe cada mañana y nadie lo barre. ¿Qué es?',['alba','el alba','dia','el dia','amanecer','el amanecer'],'Ocurre cuando sale el sol.']];
+{const base=repeatPuzzle;repeatPuzzle=function(rar){if(Math.random()>.6)return base(rar);const g=G();g.usedRiddles=g.usedRiddles||[];let free=RIDDLES.map((r,i)=>i).filter(i=>!g.usedRiddles.includes(i));
+ if(!free.length){g.usedRiddles=[];free=RIDDLES.map((r,i)=>i)}const i=free[Math.random()*free.length|0];g.usedRiddles.push(i);const[q,a,h]=RIDDLES[i];return{t:'text',q,a,h}}}
+// ---------- Flecha en el paso de la guía hacia lo que hay que buscar ----------
+function guideHint(){const left=guideLeft(),chip=$('guidechip');if(chip.hidden||(left[0]!==1&&left[0]!==4))return;const list=left[0]===1?visibleSpots().filter(s=>!s.rift):S.chests;if(!list.length)return;
+ const d=Math.min(...list.map(dist)),t=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}<small> · el más cercano, a ${Math.round(d/5)*5} m</small>`;if(chip.innerHTML!==t)chip.innerHTML=t}
+setInterval(guideHint,1000);
