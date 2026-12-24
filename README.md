@@ -14,7 +14,7 @@ Mapa: © colaboradores de OpenStreetMap.
 Settings → Pages → Deploy from a branch → main, carpeta / (root).
 
 ## Privacidad
-La foto se procesa en el móvil y no se envía. Solo se guarda el recorte de la cara en el navegador. La posición no se guarda ni se envía; el mapa se pide a OpenStreetMap.
+La foto se procesa en el móvil y no se envía. Solo se guarda el recorte de la cara en el navegador. El juego no envía tu posición a ningún servidor propio; en el móvil solo se apunta qué santuarios has girado. Para dibujar el mapa se piden a OpenStreetMap las imágenes de la zona.
 
 ## Actualizaciones
 Cada cambio subido a la rama main se publica solo. El juego abierto lo detecta y se recarga.

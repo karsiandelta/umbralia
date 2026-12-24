@@ -68,7 +68,7 @@ function escape(y){const e=EN_;sparks(e.hx,y,'#ff8ad8');sfx('fail');e.pop=perfor
  if(!e.boss&&Math.random()<FLEE[e.rar]){if(e.wild)removeWild(e.wild);return endEncounter(`${CARDS[e.card][0]} ha huido.`)}
  say('¡Se ha escapado!');again()}
 function caught(y){const e=EN_;e.state='held';sparks(e.hx,y,'#ffd34d',50);sfx('win');
- if((e.rar==='e'||e.rar==='l')&&!e.seal)return sealPuzzle();reward()}
+ if((e.rar==='e'||e.rar==='l')&&!e.seal&&!e.boss)return sealPuzzle();reward()}
 function sealPuzzle(){const e=EN_,p=S.own[e.card]?repeatPuzzle(e.rar):CARDS[e.card][4];
  show(`<h2 style="color:${R[e.rar][1]}">Sella el orbe</h2><p>Es muy poderosa. Resuelve el enigma para que no salga. Tienes 3 intentos.</p><div id="pz"></div><p class="msg" id="msg"></p><button class="s" id="letgo">Dejarla ir</button>`);
  const fail=()=>{hide();e.pop=performance.now();if(e.wild)removeWild(e.wild);endEncounter(`El sello se ha roto y ${CARDS[e.card][0]} se ha ido.`)};
