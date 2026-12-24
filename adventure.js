@@ -218,3 +218,7 @@ const RIDDLES=[
 function guideHint(){const left=guideLeft(),chip=$('guidechip');if(chip.hidden||(left[0]!==1&&left[0]!==4))return;const list=left[0]===1?visibleSpots().filter(s=>!s.rift):S.chests;if(!list.length)return;
  const d=Math.min(...list.map(dist)),t=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}<small> · el más cercano, a ${Math.round(d/5)*5} m</small>`;if(chip.innerHTML!==t)chip.innerHTML=t}
 setInterval(guideHint,1000);
+// El aviso de arriba lleva a Aventura; el cariño y la colección no se pierden al despertar una criatura
+$('hint').onclick=()=>openScreen('aventura');$('hint').style.pointerEvents='auto';
+for(const k in S.own)G().count[k]=Math.max(G().count[k]||0,S.own[k]||0);
+{const base=evolve;evolve=function(i){const to=EVO[i],love=G().love[i]||0,wasBuddy=G().buddy===i,ok=base(i);if(ok&&wasBuddy&&G().buddy===to){G().love[to]=Math.max(G().love[to]||0,love);save()}return ok}}
