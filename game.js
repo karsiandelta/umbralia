@@ -48,6 +48,7 @@ const SHRINE_NAMES=[['Fuente','Fuente'],['Menhir','Menhir'],['Arco','Arco'],['Al
 let spotCache={key:'',list:[]};
 function visibleSpots(){if(!origin)return[];const cos=Math.cos(origin.la*Math.PI/180),dlon=DLAT/Math.cos(Math.round(origin.la)*Math.PI/180);
  const la=origin.la-(S.y-origin.y)/110540,lo=origin.lo+(S.x-origin.x)/(111320*cos),ci=Math.floor(la/DLAT),cj=Math.floor(lo/dlon),hour=Math.floor(Date.now()/36e5);
+ for(const k in S.go.raids)if(S.go.raids[k]<hour)delete S.go.raids[k];
  const key=[ci,cj,hour,origin.la,origin.x,Object.keys(S.go.raids).length,JSON.stringify(S.go.raids)].join();if(spotCache.key===key)return spotCache.list;
  const list=[];for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){if(chash(i,j,1)>.6)continue;
   const pla=(i+.15+.7*chash(i,j,2))*DLAT,plo=(j+.15+.7*chash(i,j,3))*dlon,type=chash(i,j,4)*5|0,k=i+':'+j;
@@ -110,7 +111,7 @@ function puzzle(c){const i=c.id,k=CARDS[i],p=S.own[i]?c.p||(c.p=repeatPuzzle(k[1
   S.chests.splice(S.chests.indexOf(c),1);spawn();const got=onWin(i,fails);checkMedals();save();draw();burst();
   show(`<h2>${got.shiny?'✨ ¡Carta brillante! ✨':'¡Carta conseguida!'}</h2><div class="big reveal">${cardSVG(i,false,got.shiny)}</div><p class="msg">+${got.xp} XP · +5 orbes · +100 polvo${got.perfect?' · ¡A la primera!':''}</p><div class="row"><button onclick="hide()">Guardar</button></div>`)})}
 // ---------- Andar, tocar y GPS ----------
-let gpsOn=false,last=null,target=null,lastFast=0,watch=null,note='';
+let gpsOn=false,last=null,target=null,lastFast=0,fastRun=0,watch=null,note='';
 const PREVIEW=window.self!==window.top;
 const tooFast=()=>Date.now()-lastFast<15000;
 function draw(){hud();syncWorld()}
@@ -131,8 +132,8 @@ function startGPS(){const no=()=>{note='Aquí no se puede usar el GPS.';hud()};i
   if(first){origin={la,lo,x:S.x,y:S.y};last={x:S.x,y:S.y,t:p.timestamp};streets(origin);tickWild();draw()}
   const x=origin.x+(lo-origin.lo)*111320*Math.cos(origin.la*Math.PI/180),y=origin.y-(la-origin.la)*110540,d=Math.hypot(x-last.x,y-last.y);
   if(ac>50||d<Math.max(3,Math.min(12,ac*.4)))return;const now=p.timestamp,fast=d/Math.max(1,(now-last.t)/1000)>4.5;last={x,y,t:now};
-  if(fast)lastFast=Date.now();
-  if(d>100||fast){S.x=x;S.y=y;tickWild();save();draw();if(fast)toast('Vas muy deprisa: así no suma distancia.')}else move(x,y)},
+  fastRun=fast?fastRun+1:0;if(fastRun>1)lastFast=Date.now();// un salto suelto del GPS no bloquea el juego
+  if(d>100||fast){S.x=x;S.y=y;tickWild();save();draw();if(fastRun===2)toast('Vas muy deprisa: así no suma distancia.')}else move(x,y)},
   er=>{if(er.code===1){$('gps').hidden=false}note=er.code===1?'Ubicación denegada. Actívala en los ajustes.':'Buscando señal GPS… sal a un sitio abierto.';hud()},{enableHighAccuracy:true,maximumAge:1000})}
 // ---------- Interfaz del mapa ----------
 let nearBefore=0;
@@ -144,5 +145,7 @@ function hud(){const l=level(),a=floorXP(l),b=floorXP(l+1),pct=Math.min(1,Math.m
  $('hint').textContent=note||(tooFast()?'Vas muy deprisa: el juego se pausa.':!gpsOn&&!PREVIEW?'Buscando tu posición GPS…':inc>0?`Incienso: ${Math.ceil(inc/60000)} min`:`Hoy abundan las criaturas de ${EN[featured()][0]} ${EN[featured()][1]}`);
  const list=S.go.wild.slice().sort((a,b)=>dist(a)-dist(b)).slice(0,3),key=list.map(w=>w.uid+':'+Math.round(dist(w)/10)).join();
  if($('radar').dataset.k!==key){$('radar').dataset.k=key;$('radar').innerHTML='<small>Cerca</small>'+list.map(w=>`<span><img src="${creatureImg(w.id,w.shiny).src}" alt="${CARDS[w.id][0]}"><i>${Math.round(dist(w)/10)*10} m</i></span>`).join('')}}
+// Que la pantalla siga encendida al volver al juego
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gpsOn)navigator.wakeLock?.request('screen').catch(()=>{})});
 function tick(){if(document.hidden)return;if(!busyScreen()&&(gpsOn||PREVIEW)){if(tickWild())save();draw()}
  if(hatchQueue.length&&!busyScreen()&&$('modal').style.display!=='flex')hatch(hatchQueue.shift())}

@@ -23,6 +23,11 @@ const MapStyle=(()=>{
    while(st.length){const i=st.pop(),x=i%N,y=i>>8;comp.push(i);if(x===0||y===0||x===N-1||y===N-1)edge=true;
     for(const j of[x>0?i-1:-1,x<N-1?i+1:-1,i-N,i+N])if(j>=0&&j<N*N&&!seen[j]&&m[j]===k){seen[j]=1;st.push(j)}}
    if(comp.length<90&&!edge)for(const i of comp)m[i]=255}
+  // En plazas y calles anchas, los rótulos dejan "islas" verdes: se rellenan si están rodeadas de calle
+  const isl=new Uint8Array(N*N),soft=v=>v===0||v===255;for(let s=0;s<N*N;s++){if(isl[s]||!soft(m[s]))continue;const comp=[];let road=0,other=0,edge=false;st.push(s);isl[s]=1;
+   while(st.length){const i=st.pop(),x=i%N,y=i>>8;comp.push(i);if(x===0||y===0||x===N-1||y===N-1)edge=true;
+    for(const j of[x>0?i-1:-1,x<N-1?i+1:-1,i-N,i+N]){if(j<0||j>=N*N)continue;if(soft(m[j])){if(!isl[j]){isl[j]=1;st.push(j)}}else if(m[j]===1||m[j]===2)road++;else other++}}
+   if(comp.length<1400&&!edge&&road>other*4)for(const i of comp)m[i]=1}
   // Letras, iconos y lo que no se reconoce se rellenan con lo que lo rodea
   for(let pass=0;pass<9;pass++){const src=m.slice();let left=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(src[i]!==255)continue;cnt.fill(0);let top=-1,n=0;
      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const v=src[Y*N+X];if(v!==255&&++cnt[v]>n){n=cnt[v];top=v}}

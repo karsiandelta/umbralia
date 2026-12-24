@@ -5,7 +5,7 @@ function openEncounter(o){const el=$('enc');el.hidden=false;const cv=$('encv'),r
  EN_={...o,rar,cv,g:cv.getContext('2d'),orb:S.go.orbs.q?'q':S.go.orbs.l?'l':'s',state:'ready',t0:performance.now(),honey:false,parts:[],drag:null,shake:0,hop:0,nextHop:2500,msgT:0,throws:o.boss?10:null,seal:false};
  const e=EN_;S.go.seen[o.card]=1;
  $('encname').innerHTML=`${o.shiny?'✨ ':''}${CARDS[o.card][0]} <small style="color:${R[rar][1]}">${R[rar][0]} · ${EN[ELEM[o.card]][1]} ${EN[ELEM[o.card]][0]} · Poder ${power(o.card,1,o.shiny)}</small>${S.own[o.card]?'':'<em>¡Nueva!</em>'}`;
- encSize();encBar();say(o.boss?'La grieta se cierra. ¡Lanza y atrápalo!':'Arrastra el orbe hacia arriba para lanzarlo');sfx(rar==='l'||rar==='e'?'boom':'tap');
+ encSize();encBar();say(o.boss?'La grieta se cierra. ¡Lanza y atrápalo!':S.go.orbs[EN_.orb]?'Arrastra el orbe hacia arriba para lanzarlo':'No te quedan orbes: gira santuarios o camina 80 m.');sfx(rar==='l'||rar==='e'?'boom':'tap');
  cancelAnimationFrame(encLoop.id);encLoop.id=requestAnimationFrame(encLoop)}
 function say(t){$('encmsg').textContent=t}
 function encSize(){if(!EN_)return;const cv=EN_.cv,k=Math.min(2,devicePixelRatio);cv.width=cv.clientWidth*k;cv.height=cv.clientHeight*k;EN_.g.setTransform(k,0,0,k,0,0);const W_=cv.clientWidth,H=cv.clientHeight;
@@ -86,7 +86,7 @@ function encInit(){const cv=$('encv');const pos=ev=>{const b=cv.getBoundingClien
   d.x=p.x;d.y=p.y;d.path.push(p);if(d.path.length>40)d.path.shift()};
  cv.onpointerup=cv.onpointercancel=ev=>{const e=EN_;if(!e||e.state!=='drag')return;const p=pos(ev),d=e.drag;let a=d.path[d.path.length-1];for(let i=d.path.length-1;i>=0;i--){a=d.path[i];if(p.t-a.t>90)break}
   const dt=Math.max(16,p.t-a.t),vx=(p.x-a.x)/dt,vy=(p.y-a.y)/dt;if(vy>-.3||ev.type==='pointercancel'){e.state='ready';return}
-  const speed=-vy/(e.H/800),D=e.sy-e.cy,reach=D*Math.min(1.75,.3+.56*speed),ty=p.y>e.sy-reach?e.sy-reach:p.y-20,spin=Math.abs(d.turn)>5;
+  const speed=-vy/(e.H/800),D=e.sy-e.cy,reach=D*Math.min(1.6,.45+.45*Math.sqrt(speed)),ty=p.y>e.sy-reach?e.sy-reach:p.y-20,spin=Math.abs(d.turn)>5;
   const curve=spin?-Math.sign(d.turn)*e.W*.18:0,tx=p.x+Math.max(-1,Math.min(1,vx/-vy))*(p.y-ty)*.8;
   e.f={x:p.x,y:p.y,tx,ty,t:performance.now(),curve,spin};e.state='fly';if(e.boss)e.throws--;else S.go.orbs[e.orb]--;save();encBar();sfx('throw');say('')};
  $('flee').onclick=()=>{const e=EN_;if(!e||e.state==='absorb'||e.state==='wobble'||e.state==='held')return;closeEncounter();draw()};

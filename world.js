@@ -88,14 +88,15 @@ function tap(e){const cv=W.r.domElement,b=cv.getBoundingClientRect(),mx=e.client
  W.ray.setFromCamera({x:mx/b.width*2-1,y:-my/b.height*2+1},W.cam);const p=W.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());if(p)onTapGround(p.x,p.z)}
 function resize(){if(!W)return;const v=document.getElementById('view');if(!v.clientWidth)return;W.r.setSize(v.clientWidth,v.clientHeight,false);W.cam.aspect=v.clientWidth/v.clientHeight;W.cam.updateProjectionMatrix()}
 function updateHero(){if(!W)return;W.scene.remove(W.player);W.player=wizard(av());W.player.scale.setScalar(1.25);W.scene.add(W.player)}
-function syncMap(map,items,make,place){for(const[k,o]of map)if(!items.includes(k)){W.scene.remove(o);map.delete(k)}
+function drop(o){W.scene.remove(o);o.traverse(x=>{x.geometry?.dispose();x.material?.dispose()})}
+function syncMap(map,items,make,place){for(const[k,o]of map)if(!items.includes(k)){drop(o);map.delete(k)}
  for(const k of items)if(!map.has(k)){const o=make(k);place(o,k);W.scene.add(o);map.set(k,o)}}
 function syncWorld(){if(!W)return;updateTiles();
  syncMap(W.chests,S.chests,c=>{const o=chest(R[CARDS[c.id][1]][1]);o.scale.setScalar(.01);return o},(o,c)=>o.position.set(c.x,0,c.y));
  syncMap(W.wild,S.go.wild,wildMesh,(o,w)=>o.position.set(w.x,0,w.y));
  // santuarios y grietas (se identifican por su clave de celda)
  const spots=visibleSpots(),want=new Map(spots.map(s=>[s.key+(s.rift?'R':''),s]));
- for(const[k,o]of W.shrines)if(!want.has(k)){W.scene.remove(o);W.shrines.delete(k)}
+ for(const[k,o]of W.shrines)if(!want.has(k)){drop(o);W.shrines.delete(k)}
  for(const[k,s]of want){let o=W.shrines.get(k);if(!o){o=s.rift?rift(s.rift.card):shrine(s.type);W.scene.add(o);W.shrines.set(k,o)}o.spot=s;o.position.set(s.x,0,s.y)}
  const b=S.go.buddy;if(W.buddyId!==b){if(W.buddy)W.scene.remove(W.buddy);W.buddy=null;W.buddyId=b;if(b!=null){W.buddy=new THREE.Group();shadow(2.4,W.buddy);W.buddy.pic=sprite(b,7,S.shiny?.[b]);W.buddy.add(W.buddy.pic);W.scene.add(W.buddy)}}
  // decoración cuando no hay mapa de calles
@@ -122,7 +123,8 @@ function buildTile({k,img,tx,ty}){const G=W.geo;if(!G.cache.has(k))return;let t;
  if(t.trees.length)g.add(forest(t.trees,s));
  g.position.set(G.o.x+(tx+.5-G.fx)*s,0,G.o.y+(ty+.5-G.fy)*s);W.tiles.add(g);G.cache.set(k,g);detailTile(k,g,...G.at.split(',').map(Number));
  if(!W.streets){W.streets=true;document.getElementById('osm').hidden=false;syncWorld()}}
-function frame(ms){if(!W||busyScreen())return;const t=ms/1000,p=W.player,dt=Math.min(.1,t-W.last);W.last=t;
+// 30 imágenes por segundo bastan para el mapa y gastan mucha menos batería
+function frame(ms){if(!W||busyScreen()||ms-W.last*1000<30)return;const t=ms/1000,p=W.player,dt=Math.min(.1,t-W.last);W.last=t;
  if(W.queue.length)buildTile(W.queue.shift());
  let dx=S.x-W.px,dz=S.y-W.pz;const gap=Math.hypot(dx,dz),k=gap>80?1:Math.min(1,dt*Math.max(2.5,gap/6)/(gap||1)),step=gap*k,X=W.px+dx*k,Z=W.pz+dz*k;
  if(step>.05){p.rotation.y=Math.atan2(dx,dz);W.moved=t}const walking=t-W.moved<.3;W.px=X;W.pz=Z;

@@ -8,7 +8,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}button{font:inherit;b
 #g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1000px}#g div{cursor:pointer}
 #z{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center}#z div{width:min(90vw,56vh)}</style></head><body>
 <h1>Cartas de Umbralia</h1><nav id="f"></nav><div id="g"></div><div id="z"><div></div></div>
-<script src="cards.js"></script><script>
+<script src="cards.js"></script><script src="creatures.js"></script><script>
 const g=document.getElementById('g'),f=document.getElementById('f'),z=document.getElementById('z');
 const show=r=>{g.innerHTML=CARDS.map((k,i)=>!r||k[1]===r?`<div data-i="${i}">${cardSVG(i)}</div>`:'').join('');[...f.children].forEach(b=>b.className=b.dataset.r===r?'on':'')};
 [['','Todas'],...Object.entries(R).map(([k,v])=>[k,v[0]])].forEach(([r,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.r=r;b.onclick=()=>show(r);f.append(b)});
