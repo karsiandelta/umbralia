@@ -138,7 +138,7 @@ SCREENS.aventura=b=>{const g=G(),e=EVENTS[today()],w=week(),l=logDay(),top=WEEK.
  `<h3>Reto de la semana: ${(w.m/1000).toFixed(1)} km</h3><div class="weekbar"><u style="width:${Math.min(100,w.m/top*100)}%"></u></div>${WEEK.map(([m,r],n)=>`<div class="quest ${n<w.done?'ok':''}"><span>${tick(n<w.done)} ${m/1000} km</span><small>${rewardList(r)}</small></div>`).join('')}`+
  `<h3>Hoy</h3><div class="quest ${g.firstCatch===day()?'ok':''}"><span>${tick(g.firstCatch===day())} Primera captura: triple premio</span></div><div class="quest ${g.firstSpin===day()?'ok':''}"><span>${tick(g.firstSpin===day())} Primer santuario: orbes extra</span></div>`+
  `<p class="center">Llevas ${l.caught} capturas, ${l.spins} santuarios y ${Math.round(l.walk)} m.${l.prev?`<br><small>La última vez: ${l.prev.caught} capturas y ${Math.round(l.prev.walk)} m.</small>`:''}<br><small>Mejor racha de lanzamientos: ${g.best}</small></p><div class="row"><button id="gosets">Colecciones</button></div>`;
- if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets');if($('pet'))$('pet').onclick=petBuddy;if($('riddle'))$('riddle').onclick=dailyRiddle;$('tower').onclick=openTower;
+ if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets');if($('pet'))$('pet').onclick=petBuddy;if($('riddle'))$('riddle').onclick=dailyRiddle;if($('tower'))$('tower').onclick=openTower;
   b.querySelectorAll('[data-send]').forEach(x=>x.onclick=()=>pickExpedition());b.querySelectorAll('[data-back]').forEach(x=>x.onclick=()=>claimExpedition(+x.dataset.back))};
 SCREENS.sets=b=>{b.innerHTML=SETS.map(([name,ids,r],n)=>{const got=ids.filter(has).length,done=G().sets[n];return`<div class="set ${done?'done':''}"><b>${name} <small>${got}/${ids.length}</small></b><div>${ids.map(i=>has(i)?`<img alt="${CARDS[i][0]}" title="${CARDS[i][0]}" src="${creatureImg(i).src}">`:G().seen[i]?`<img alt="Vista" class="dim" src="${creatureImg(i).src}">`:'<i>?</i>').join('')}</div><small>Premio: ${rewardList(r)}</small>${done?`<em>${ICON.check} Completada</em>`:got===ids.length?`<button data-n="${n}">Recoger premio</button>`:''}</div>`}).join('');
  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>claimSet(+x.dataset.n))};
@@ -152,7 +152,7 @@ setTimeout(()=>{try{if(localStorage.getItem('umbralia_news3'))return;const used=
 const towerHp=n=>Math.round(600*1.16**(n-1)),towerHit=n=>18*1.07**(n-1);
 const towerBoss=n=>{const r=n%10===0?'l':n%5===0?'e':n<4?'c':'r',p=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r&&!evolved(i));return p[chash(n,3,29)*p.length|0]};
 const towerPrize=n=>{const r={dust:80+n*40};if(n%5===0){r.s=3;r.egg=1000}else r.q=4;if(n%10===0)r.print=1;return r};
-const towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div class="item"><img alt="" src="${creatureImg(towerBoss(n)).src}"><div><b>Planta ${n}: ${CARDS[towerBoss(n)][0]}</b><small>Premio: ${rewardList(towerPrize(n))}. Cada planta es más dura: mejora a tu equipo.</small></div><button id="tower">Subir</button></div>`};
+let towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div class="item"><img alt="" src="${creatureImg(towerBoss(n)).src}"><div><b>Planta ${n}: ${CARDS[towerBoss(n)][0]}</b><small>Premio: ${rewardList(towerPrize(n))}. Cada planta es más dura: mejora a tu equipo.</small></div><button id="tower">Subir</button></div>`};
 function openTower(){const n=G().floor,boss=towerBoss(n),mine=Object.keys(S.own).map(Number).filter(i=>S.own[i]).sort((a,b)=>power(b)*advantage(b,boss)-power(a)*advantage(a,boss));
  if(!mine.length)return toast('Primero captura una criatura');RD={spot:{tower:n,name:`Torre del Umbral · planta ${n}`},boss,rar:CARDS[boss][1],team:mine.slice(0,3),mine};closeScreen();$('raid').hidden=false;lobby()}
 function towerEnd(win,n,boss){closeRaid();if(!win){sfx('fail');return show(`<h2>Planta ${n}</h2><p>Aún resiste. Mejora a tus criaturas en el Bestiario o elige las que le hacen daño extra.</p><button onclick="hide()">Vale</button>`)}
@@ -163,7 +163,7 @@ MEDALS.push(['floors','Escalador de la torre',[5,15,30]]);
 const slots=()=>level()>=10?3:level()>=5?2:1;
 const busyCards=()=>G().exp.map(x=>x.i);
 const left=x=>{const m=Math.max(0,Math.ceil((x.end-Date.now())/60000));return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
-const expHtml=()=>{const g=G(),rows=g.exp.map((x,n)=>{const ready=Date.now()>=x.end;return`<div class="item"><img alt="" src="${creatureImg(x.i).src}"><div><b>${CARDS[x.i][0]}</b><small>${ready?'¡Ha vuelto con algo!':'Vuelve en '+left(x)}</small></div><button data-back="${n}" ${ready?'':'disabled'}>Recibir</button></div>`});
+let expHtml=()=>{const g=G(),rows=g.exp.map((x,n)=>{const ready=Date.now()>=x.end;return`<div class="item"><img alt="" src="${creatureImg(x.i).src}"><div><b>${CARDS[x.i][0]}</b><small>${ready?'¡Ha vuelto con algo!':'Vuelve en '+left(x)}</small></div><button data-back="${n}" ${ready?'':'disabled'}>Recibir</button></div>`});
  for(let k=g.exp.length;k<slots();k++)rows.push('<div class="item"><div><b>Hueco libre</b><small>Envía una criatura y traerá polvo y esencias. Si no entras, te espera.</small></div><button data-send>Enviar</button></div>');
  return`<h3>Expediciones</h3>${rows.join('')}${slots()<3?`<small class="center">Otro hueco en el nivel ${slots()<2?5:10}.</small>`:''}`};
 function pickExpedition(){const list=Object.keys(S.own).map(Number).filter(i=>S.own[i]&&!busyCards().includes(i)&&i!==G().buddy).sort((a,b)=>power(b)-power(a));
@@ -222,3 +222,12 @@ setInterval(guideHint,1000);
 $('hint').onclick=()=>openScreen('aventura');$('hint').style.pointerEvents='auto';
 for(const k in S.own)G().count[k]=Math.max(G().count[k]||0,S.own[k]||0);
 {const base=evolve;evolve=function(i){const to=EVO[i],love=G().love[i]||0,wasBuddy=G().buddy===i,ok=base(i);if(ok&&wasBuddy&&G().buddy===to){G().love[to]=Math.max(G().love[to]||0,love);save()}return ok}}
+// ---------- Todo no de golpe: la torre y las expediciones se abren al subir de nivel ----------
+const UNLOCK={exp:2,tower:3};
+const locked=(title,lv,text)=>`<h3>${title}</h3><div class="item">${ico('lock')}<div><b>Se abre en el nivel ${lv}</b><small>${text}</small></div></div>`;
+{const t=towerHtml;towerHtml=function(){return level()<UNLOCK.tower?locked('Torre del Umbral',UNLOCK.tower,'Combates planta a planta, sin salir de casa.'):t()};
+ const e=expHtml;expHtml=function(){return level()<UNLOCK.exp?locked('Expediciones',UNLOCK.exp,'Tus criaturas salen a buscar premios por ti.'):e()};
+ const o=openScreen;openScreen=function(n){o(n);const b=$('tower');if(n==='aventura'&&level()<UNLOCK.tower&&b)b.remove()};
+ const q=setQuests;setQuests=function(){q();if(level()<UNLOCK.tower)for(let i=QUESTS.length-1;i>=0;i--)if(QUESTS[i][0]==='tower'||QUESTS[i][0]==='exp'&&level()<UNLOCK.exp)QUESTS[i]=QUESTS.some(x=>x[0]==='spin')?['great','Haz 2 lanzamientos ¡Genial! o mejores',2]:['spin','Gira 2 santuarios',2]}
+ if(!S.q||!Object.keys(S.q.have||{}).length)setQuests();
+ const g=gain;gain=function(n){const a=level();g(n);const b=level();for(const[l,txt]of[[UNLOCK.exp,'¡Nuevo! Expediciones, en Aventura'],[UNLOCK.tower,'¡Nuevo! La Torre del Umbral, en Aventura']])if(a<l&&b>=l)setTimeout(()=>toast(txt),1200)}}
