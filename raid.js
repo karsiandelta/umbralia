@@ -1,8 +1,8 @@
-// Grietas: combate con un equipo de 3 criaturas contra una criatura enorme. Al vencer, se puede capturar.
+// Grietas: combate con un equipo de 3 cartas contra un guardián enorme. Al vencer, su carta queda sellada.
 let RD=null;
 const advantage=(a,b)=>BEATS[ELEM[a]]===ELEM[b]?1.6:BEATS[ELEM[b]]===ELEM[a]?.7:1;
 function openRaid(spot){const boss=spot.rift.card,rar=CARDS[boss][1],mine=Object.keys(S.own).map(Number).filter(i=>S.own[i]).sort((a,b)=>power(b)*advantage(b,boss)-power(a)*advantage(a,boss));
- if(!mine.length){return show('<h2>Grieta</h2><p>Necesitas al menos una criatura para entrar. ¡Captura alguna primero!</p><button onclick="hide()">Vale</button>')}
+ if(!mine.length){return show('<h2>Grieta</h2><p>Necesitas al menos una carta para entrar. ¡Resuelve alguna primero!</p><button onclick="hide()">Vale</button>')}
  RD={spot,boss,rar,team:mine.slice(0,3),mine};$('raid').hidden=false;lobby()}
 function lobby(){const{boss,rar,team,mine,spot}=RD,left=60-new Date().getMinutes(),el=EN[ELEM[boss]],good=Object.keys(BEATS).find(k=>BEATS[k]===ELEM[boss]);
  $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">${ICON.close}</button><b>${spot.tower?spot.name:`Grieta ${'★'.repeat({r:1,e:2,l:3}[rar])} en ${spot.name}`}</b><span>${spot.tower?'':`Se cierra en ${left} min`}</span></div>
@@ -35,8 +35,9 @@ function rpaint(){if(!RD||RD.over)return;const m=RD.members[RD.cur];$('rhp').sty
  if($('rmine').dataset.i!=m.i){$('rmine').dataset.i=m.i;$('rmine').src=creatureImg(m.i).src;$('rname').textContent=`${CARDS[m.i][0]} · ${power(m.i)}`}}
 function finish(win){const r=RD;if(r.over)return;r.over=true;clearInterval(r.timer);
  if(r.spot.tower)return towerEnd(win,r.spot.tower,r.boss);
- if(!win){sfx('fail');closeRaid();return show('<h2>La grieta resiste</h2><p>Sube de nivel a tus criaturas o usa el elemento que le hace daño extra. Puedes volver a intentarlo.</p><button onclick="hide()">Vale</button>')}
- const big=r.rar==='l',dust={r:300,e:700,l:1500}[r.rar],xp={r:80,e:180,l:350}[r.rar],moon={r:2,e:4,l:6}[r.rar],sun={r:0,e:1,l:3}[r.rar];S.go.raids[r.spot.key]=r.spot.rift.hour;S.go.dust+=dust;S.go.orbs.l+=moon;S.go.orbs.s+=sun;S.go.stats.raids++;gain(xp);if(r.rar!=='r'&&Math.random()<.5)addEgg(2000);if(big)S.go.prints=Math.min(5,S.go.prints+1);checkMedals();save();sfx('level');burst();closeRaid();draw();
- show(`<h2>¡Grieta vencida!</h2><img class="rboss" src="${creatureImg(r.boss).src}" alt=""><p class="msg">+${xp} XP · +${dust} polvo · +${moon} orbes de luna${sun?` · +${sun} solares`:''}${big?' · +1 huella':''}</p><p>Ahora tienes 10 lanzamientos para atraparlo.</p><button id="rcatch">¡A capturar!</button>`);
- $('rcatch').onclick=()=>{hide();openEncounter({card:r.boss,shiny:Math.random()<1/12,boss:true})}}
+ if(!win){sfx('fail');closeRaid();return show('<h2>La grieta resiste</h2><p>Sube de nivel tus cartas o usa el elemento que le hace daño extra. Puedes volver a intentarlo.</p><button onclick="hide()">Vale</button>')}
+ const big=r.rar==='l',dust={r:300,e:700,l:1500}[r.rar],xp={r:80,e:180,l:350}[r.rar],lupa={r:1,e:2,l:3}[r.rar];S.go.raids[r.spot.key]=r.spot.rift.hour;S.go.dust+=dust;addLupas(lupa);S.go.stats.raids++;gain(xp);if(r.rar!=='r'&&Math.random()<.5)addEgg(2000);if(big)S.go.prints=Math.min(5,S.go.prints+1);checkMedals();sfx('level');burst();closeRaid();
+ const prize=pendingCard(r.boss,{shiny:Math.random()<1/12,rift:1});
+ show(`<h2>¡Grieta vencida!</h2><img class="rboss" src="${creatureImg(r.boss).src}" alt=""><p class="msg">+${xp} XP · +${dust} polvo · +${lupa} lupa${lupa>1?'s':''}${big?' · +1 huella':''}</p><p>El guardián deja su carta sellada. Resuelve su enigma para quedártela.</p><div class="row"><button id="rcatch">Resolver</button><button class="s" onclick="hide()">Luego (está en la mochila)</button></div>`);
+ $('rcatch').onclick=()=>openPending(prize)}
 function closeRaid(){if(RD)clearInterval(RD.timer);RD=null;$('raid').hidden=true;$('raid').innerHTML=''}

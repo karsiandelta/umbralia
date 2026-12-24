@@ -1,10 +1,10 @@
 # Umbralia
 
-Juego de fantasía para andar por la calle: atrapa criaturas lanzando un orbe, gira santuarios, incuba huevos, resuelve enigmas de cofres y cierra grietas en combate.
+Juego de fantasía para andar por la calle: colecciona cartas resolviendo su acertijo o puzle, gira santuarios, abre sobres andando y cierra grietas en combate.
 
 - `world.js`, `map.js`: mapa 3D (calles y edificios sacados de las teselas de OpenStreetMap y repintados).
-- `game.js`: partida, criaturas, santuarios, objetos, huevos y GPS.
-- `encounter.js`, `raid.js`, `menu.js`: captura, combates y pantallas.
+- `game.js`: partida, criaturas, santuarios, objetos, sobres y GPS.
+- `enigmas.js`, `raid.js`, `menu.js`: acertijos y puzles de las cartas, combates y pantallas.
 - `adventure.js`: evento del día, rastros, manadas, reto semanal, maestría, colecciones, primeros pasos, torre y expediciones.
 - `tasks.js`: encargos, sellos semanales y evoluciones.
 - `cards.js`, `creatures.js`: datos de las 42 cartas (36 criaturas y 6 formas despiertas) y enigmas.

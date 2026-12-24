@@ -2,27 +2,25 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Umbralia</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Juego de fantasía para andar por el mapa, atrapar criaturas, girar santuarios, abrir cofres con enigmas y cerrar grietas.">
+<meta name="claude:search" content="Juego de fantasía para andar por el mapa, coleccionar cartas resolviendo acertijos y puzles, girar santuarios y cerrar grietas.">
 <link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="adventure.css"><meta name="theme-color" content="#110d27"></head><body>
 <div id="view"><canvas id="cv"></canvas></div>
 <p id="nogl" hidden>Tu navegador no puede mostrar el mapa 3D.</p>
-<div id="hudtop"><button id="bagchip" class="chipbtn" aria-label="Mochila"><i class="dot"></i><span id="orbs">0</span></button><div id="hint"></div><button id="north" class="round" aria-label="Mirar al norte"></button></div>
+<div id="hudtop"><button id="bagchip" class="chipbtn" aria-label="Mochila"><i class="lupa"></i><span id="orbs">0</span></button><div id="hint"></div><button id="north" class="round" aria-label="Mirar al norte"></button></div>
 <button id="gps" class="bigbtn" hidden>Activar GPS</button>
 <button id="hero" aria-label="Personaje"><span id="xpring"><b id="lvl">1</b></span><span><b id="ttl"></b><i class="rel"><u id="relicbar"></u></i></span></button>
 <button id="menubtn" aria-label="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#fff" stroke="#2a1470" stroke-width="2" stroke-linejoin="round"/><path d="M24 2v22H2l16-6zM24 46V24h22l-16 6z" fill="#cfc0ff"/><circle cx="24" cy="24" r="7" fill="#ffcf5c" stroke="#2a1470" stroke-width="2"/><circle cx="21.500" cy="21.500" r="2" fill="#fff"/></svg></button>
-<button id="radar" aria-label="Criaturas cerca"></button>
+<button id="radar" aria-label="Cartas cerca"></button>
 <span id="osm" hidden>© colaboradores de OpenStreetMap</span>
 <section id="screen" hidden><header><h1 id="stitle"></h1></header><div id="sbody"></div><div id="house" hidden><div id="stagebox"><canvas id="stage"></canvas></div><div id="panel"></div></div><button id="sclose" class="round" aria-label="Cerrar"></button></section>
-<section id="enc" hidden><canvas id="encv"></canvas><div id="encname"></div><button id="flee" class="round" aria-label="Huir"></button><p id="encmsg"></p><button id="honeybtn" class="enctool"></button><button id="orbbtn" class="enctool"></button></section>
 <section id="raid" hidden></section>
 <div id="toasts" aria-live="polite"></div><canvas id="fx"></canvas><div id="modal"><div id="box"></div></div>
-<script src="three.min.js"></script><script src="cards.js"></script><script src="creatures.js"></script><script src="art.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script src="map.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script><script src="game.js"></script><script src="tasks.js"></script><script src="encounter.js"></script><script src="raid.js"></script><script src="menu.js"></script><script src="adventure.js"></script>
+<script src="three.min.js"></script><script src="cards.js"></script><script src="creatures.js"></script><script src="art.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script src="map.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script><script src="game.js"></script><script src="tasks.js"></script><script src="enigmas.js"></script><script src="raid.js"></script><script src="menu.js"></script><script src="adventure.js"></script>
 <script>
-for(const id of['sclose','flee'])$(id).innerHTML=ICON.close;
+$('sclose').innerHTML=ICON.close;
 $('north').innerHTML=ICON.compass;$('north').onclick=()=>{if(W){W.yaw=0;W.zoom=105}};
 $('menubtn').onclick=()=>openScreen('menu');$('sclose').onclick=()=>$('screen').dataset.n==='menu'?closeScreen():openScreen('menu');
 $('hero').onclick=()=>openScreen('yo');$('radar').onclick=()=>openScreen('near');$('bagchip').onclick=()=>openScreen('bag');$('gps').onclick=startGPS;
-encInit();
 if(PREVIEW)origin={la:40,lo:-4,x:S.x,y:S.y};
 newDay();while(S.chests.length<4)spawn(S.chests.length?null:'c');tickWild();initWorld();checkMedals();save();draw();intro();
 setInterval(tick,1000);
