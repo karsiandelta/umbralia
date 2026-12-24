@@ -11,15 +11,16 @@ function lobby(){const{boss,rar,team,mine,spot}=RD,left=60-new Date().getMinutes
  <button id="rgo" class="bigbtn" ${team.length?'':'disabled'}>¡Luchar!</button>`;
  $('rx').onclick=closeRaid;$('rgo').onclick=fight;
  $('raid').querySelectorAll('.team button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,n=team.indexOf(i);if(n>=0)team.splice(n,1);else{if(team.length>=3)team.shift();team.push(i)}lobby()})}
-function fight(){const{boss,rar,team}=RD,max={r:1000,e:2300,l:4200}[rar];
+function fight(){const{boss,rar,team}=RD,max={r:1600,e:3000,l:4800}[rar];
  Object.assign(RD,{hp:max,max,time:60,energy:0,cur:0,members:team.map(i=>({i,max:100+Math.round(power(i)/3),hp:100+Math.round(power(i)/3)})),warn:0,dodged:false,next:2.6,lastTap:0,over:false});
  $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">✕</button><b>${CARDS[boss][0]}</b><span id="rtime"></span></div><div class="bar2 boss"><u id="rhp"></u></div>
- <div id="arena"><img class="rboss" id="rimg" src="${creatureImg(boss).src}" alt=""><div id="warn" hidden>¡Cuidado!</div><p class="tip">¡Toca sin parar para atacar!</p></div>
+ <div id="arena"><img class="rboss" id="rimg" src="${creatureImg(boss).src}" alt=""><div id="warn" hidden>¡Cuidado!</div><div id="weak" hidden></div><p class="tip">Toca para atacar. ¡El punto brillante hace triple daño!</p></div>
  <div class="mine"><img id="rmine" alt=""><div><b id="rname"></b><div class="bar2"><u id="rmhp"></u></div><div class="bar2 en"><u id="ren"></u></div></div></div>
  <div class="row"><button id="rdodge" class="s">Esquivar</button><button id="rspell">Hechizo</button></div>`;
  $('rx').onclick=closeRaid;
  $('arena').onpointerdown=ev=>{const now=performance.now();if(RD.over||now-RD.lastTap<130)return;RD.lastTap=now;const m=RD.members[RD.cur];hurtBoss(power(m.i)/13*advantage(m.i,boss),ev);if(!RD)return;RD.energy=Math.min(100,RD.energy+5);rpaint()};
  $('rspell').onclick=()=>{if(RD.over||RD.energy<100)return;RD.energy=0;const m=RD.members[RD.cur];sfx('boom');$('arena').classList.add('flash');setTimeout(()=>$('arena')?.classList.remove('flash'),350);hurtBoss(power(m.i)*.9*advantage(m.i,boss));rpaint()};
+ RD.weak=2;$('weak').onpointerdown=ev=>{ev.stopPropagation();if(RD.over)return;const m=RD.members[RD.cur];$('weak').hidden=true;RD.weak=2+Math.random()*2;sfx('hit');navigator.vibrate?.(30);hurtBoss(power(m.i)/13*3*advantage(m.i,boss),ev);if(!RD)return;RD.energy=Math.min(100,RD.energy+15);rpaint()};
  $('rdodge').onclick=()=>{if(RD.warn>0){RD.dodged=true;$('rmine').classList.add('dodge');setTimeout(()=>$('rmine')?.classList.remove('dodge'),400)}};
  rpaint();clearInterval(RD.timer);RD.timer=setInterval(step,100)}
 function hurtBoss(d,ev){d=Math.round(d);RD.hp-=d;sfx('tap');const a=$('arena'),n=document.createElement('span');n.className='dmg';n.textContent=d;const b=a.getBoundingClientRect();n.style.left=(ev?ev.clientX-b.left:b.width/2)+'px';n.style.top=(ev?ev.clientY-b.top:b.height/2)+'px';a.append(n);setTimeout(()=>n.remove(),600);
@@ -28,6 +29,7 @@ function step(){if(!RD||RD.over||document.hidden)return;RD.time-=.1;RD.next-=.1;
  if(RD.warn>0){RD.warn-=.1;if(RD.warn<=0){$('warn').hidden=true;const m=RD.members[RD.cur];if(!RD.dodged){m.hp-=({r:24,e:36,l:48})[RD.rar]*(advantage(RD.boss,m.i)>1?1.3:1);sfx('fail');navigator.vibrate?.(90);$('arena').classList.add('hurt');setTimeout(()=>$('arena')?.classList.remove('hurt'),300)}
     if(m.hp<=0){m.hp=0;if(RD.cur+1<RD.members.length){RD.cur++;toast(`¡Sale ${CARDS[RD.members[RD.cur].i][0]}!`)}else return finish(false)}}}
  else if(RD.next<=0){RD.warn=1;RD.dodged=false;RD.next=2.2+Math.random()*1.6;$('warn').hidden=false}
+ RD.weak-=.1;const w=$('weak');if(RD.weak<=0){if(w.hidden){w.hidden=false;w.style.left=25+Math.random()*50+'%';w.style.top=25+Math.random()*45+'%';RD.weak=1.3}else{w.hidden=true;RD.weak=1.5+Math.random()*2}}
  if(RD.time<=0)return finish(false);rpaint()}
 function rpaint(){if(!RD||RD.over)return;const m=RD.members[RD.cur];$('rhp').style.width=Math.max(0,RD.hp/RD.max*100)+'%';$('rtime').textContent=`⏱ ${Math.ceil(RD.time)} s`;$('rmhp').style.width=m.hp/m.max*100+'%';$('ren').style.width=RD.energy+'%';$('rspell').disabled=RD.energy<100;
  if($('rmine').dataset.i!=m.i){$('rmine').dataset.i=m.i;$('rmine').src=creatureImg(m.i).src;$('rname').textContent=`${CARDS[m.i][0]} · ${power(m.i)}`}}

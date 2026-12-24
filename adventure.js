@@ -1,7 +1,7 @@
 // Aventura: motivos para salir y para volver. Evento del día, rastros, manadas, reto semanal,
 // maestría, colecciones, primeros pasos y combate por estrellas. Nada se pierde por no entrar y nada se paga.
 const G=()=>S.go;
-(()=>{const g=S.go,d={count:{},sets:{},prints:1,printDay:'',trail:null,week:null,firstCatch:'',firstSpin:'',combo:0,best:0,guide:null,swarmAt:0,log:{day:'',caught:0,spins:0,walk:0,prev:null}};for(const k in d)if(g[k]===undefined)g[k]=d[k]})();
+(()=>{const g=S.go,d={count:{},sets:{},prints:1,printDay:'',trail:null,week:null,firstCatch:'',firstSpin:'',combo:0,best:0,guide:null,swarmAt:0,love:{},petDay:'',riddle:{day:'',done:0,p:null},wise:0,log:{day:'',caught:0,spins:0,walk:0,prev:null}};for(const k in d)if(g[k]===undefined)g[k]=d[k]})();
 // ---------- Evento de cada día de la semana y hora mágica ----------
 const EVENTS=[
  ['Domingo dorado','Las capturas dan el doble de experiencia','☀️'],
@@ -80,7 +80,8 @@ function chooseStarter(){show(`<h2>Elige tu primer compañero</h2><p>Te seguirá
  $('box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,g=G();S.own[i]=1;g.count[i]=1;g.seen[i]=1;g.buddy=i;g.ess[i]=10;g.dust+=300;g.guide={step:0,walk0:S.walk};save();draw();hide();sfx('win');burst();toast(`¡${CARDS[i][0]} se une a ti!`)})}
 const isNew=()=>!G().guide&&!G().stats.caught&&!Object.keys(S.own).length;
 {const base=intro;intro=function(force){if(!force&&isNew()){try{localStorage.setItem('umbralia_intro2','1')}catch(e){}return chooseStarter()}base(force)}}
-function checkGuide(){const g=G().guide;if(!g||g.step>=STEPS.length||busyScreen())return;const s=STEPS[g.step];if(!s.ok())return;g.step++;give(s.r);gain(60);save();sfx('level');burst();toast(`¡Hecho! Premio: ${rewardList(s.r)}`);if(g.step===STEPS.length)setTimeout(()=>toast('Ya sabes todo lo básico. ¡A explorar Umbralia!'),1500)}
+const guideLeft=()=>{const g=G().guide;return g?STEPS.map((s,n)=>n).filter(n=>!(g.done||{})[n]):[]};
+function checkGuide(){const g=G().guide;if(!g||busyScreen())return;g.done=g.done||{};const n=guideLeft().find(n=>STEPS[n].ok());if(n===undefined)return;const s=STEPS[n];g.done[n]=1;give(s.r);gain(60);save();sfx('level');burst();toast(`¡Hecho! Premio: ${rewardList(s.r)}`);if(!guideLeft().length)setTimeout(()=>toast('Ya sabes todo lo básico. ¡A explorar Umbralia!'),1500)}
 // ---------- Avisos en el mapa ----------
 document.body.insertAdjacentHTML('beforeend','<div id="quest"><button id="guidechip" hidden></button><div id="trailchip" hidden><span id="arrow">➤</span><span id="trailtxt"></span><button id="trailgo" hidden>¡Investigar!</button><button id="trailmove" class="s" aria-label="No puedo llegar: cambiar de sitio">↻</button></div></div>');
 $('guidechip').onclick=()=>openScreen('aventura');$('trailgo').onclick=investigate;$('trailmove').onclick=moveTrail;
@@ -88,7 +89,7 @@ let marks=null;
 function trailMarks(){if(!W)return null;if(marks)return marks;const g=new THREE.Group(),col=basic('#ffd34d',{transparent:true,opacity:.95,depthWrite:false});
  const steps=[0,1,2,3,4].map(n=>{const p=new THREE.Group();[[0,0,1.5],[-1.2,1.9,.55],[0,2.4,.6],[1.2,1.9,.55]].forEach(([x,z,r])=>{const m=mesh(new THREE.CircleGeometry(r,10),col,x,0,-z,p);m.rotation.x=-Math.PI/2});g.add(p);return p});
  const beam=mesh(new THREE.CylinderGeometry(2,5,70,14,1,true),basic('#ffd34d',{transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}),0,35,0,g);W.scene.add(g);return marks={g,steps,beam}}
-function trailFrame(){const m=trailMarks(),p=trailPos(),el=$('trailchip');if(!p){el.hidden=true;if(m)m.g.visible=false;return}el.hidden=false;
+function trailFrame(){const m=trailMarks();let p=trailPos();if(p&&dist(p)>1500){aim(G().trail);p=trailPos()}const el=$('trailchip');if(!p){el.hidden=true;if(m)m.g.visible=false;return}el.hidden=false;
  const dx=p.x-S.x,dz=p.y-S.y,d=Math.hypot(dx,dz),yaw=W?W.yaw:0;
  const ang=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));$('arrow').style.transform=`rotate(${ang-Math.PI/2}rad)`;
  const near=d<=REACH;$('trailtxt').textContent=near?'¡Algo se esconde aquí!':`${Math.round(d/5)*5} m · ${d<90?'¡Muy caliente!':d<180?'Caliente':d<300?'Templado':'Frío'}`;
@@ -102,18 +103,40 @@ function adventureTick(){if(document.hidden)return;const g=G(),now=Date.now();lo
  if(free&&!tooFast()&&g.stats.caught>=3){if(!g.swarmAt||g.swarmAt<now-36e5)g.swarmAt=now+swarmGap()/2;else if(now>g.swarmAt){g.swarmAt=now+swarmGap();swarm()}}
  if(free&&magicHour()&&g.incenseUntil<now+5000){g.incenseUntil=now+6e4}
  if(free)checkGuide();
- const gd=g.guide,chip=$('guidechip');chip.hidden=!gd||gd.step>=STEPS.length;if(!chip.hidden){const txt=`<b>Paso ${gd.step+1}/${STEPS.length}</b> ${STEPS[gd.step].t}`;if(chip.innerHTML!==txt)chip.innerHTML=txt}}
+ const left=guideLeft(),chip=$('guidechip');chip.hidden=!left.length;if(!chip.hidden){const txt=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}`;if(chip.innerHTML!==txt)chip.innerHTML=txt}}
 setInterval(adventureTick,1000);
 {const base=hud;hud=function(){base();if(!note&&!tooFast()&&(gpsOn||PREVIEW)){const e=EVENTS[today()];$('hint').textContent=magicHour()?'🌅 Hora mágica: salen muchas más criaturas':G().incenseUntil>Date.now()?$('hint').textContent:`${e[2]} ${e[0]}`}}}
+// ---------- Criatura del día: sale mucho más y cuenta doble para la maestría ----------
+const dayNumber=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const featPool=()=>CARDS.map((c,i)=>i).filter(i=>!evolved(i)&&(CARDS[i][1]==='c'||CARDS[i][1]==='r'));
+const featCard=()=>{const p=featPool();return p[chash(dayNumber(),7,11)*p.length|0]};
+{const base=wildCard;wildCard=function(rar){const f=featCard();return CARDS[f][1]===rar&&Math.random()<.35?f:base(rar)}}
+{const base=onCatch;onCatch=function(i,bonus,spin){base(i,bonus,spin);if(i===featCard()){G().count[i]=caughtCount(i)+1;save()}}}
+const featHtml=()=>{const f=featCard();return`<div class="item"><img alt="" src="${creatureImg(f).src}"><div><b>Criatura del día: ${CARDS[f][0]}</b><small>Hoy sale mucho más y cada captura cuenta doble para su maestría.</small></div></div>`};
+// ---------- Cariño del compañero ----------
+const hearts=i=>Math.min(5,Math.floor((G().love[i]||0)/1000));
+{const base=walkItems;walkItems=function(d){const b=G().buddy;if(b!=null){const h=hearts(b);G().love[b]=(G().love[b]||0)+d;if(hearts(b)>h){toast(`${CARDS[b][0]} te quiere más: ${'♥'.repeat(hearts(b))} (+2 % de poder)`);sfx('level')}}base(d)}}
+const buddyHtml=()=>{const b=G().buddy;if(b==null||!S.own[b])return'<p class="center">Elige un compañero en el Bestiario: andará contigo y te traerá regalos.</p>';const h=hearts(b),done=G().petDay===day();
+ return`<div class="item"><img id="budimg" alt="" src="${creatureImg(b,S.shiny?.[b]).src}"><div><b>${CARDS[b][0]}</b><small><span class="hearts">${'♥'.repeat(h)}${'♡'.repeat(5-h)}</span> Camina con él para ganar corazones.</small></div><button id="pet">${done?'Acariciar':'Acariciar 🎁'}</button></div>`};
+function petBuddy(){const g=G(),b=g.buddy;sfx('spin');const img=$('budimg');img.classList.remove('jump');void img.offsetWidth;img.classList.add('jump');
+ if(g.petDay===day())return toast(`${CARDS[b][0]} está feliz`);g.petDay=day();g.love[b]=(g.love[b]||0)+200;
+ const gifts=[{q:8},{honey:2},{l:3},{dust:400},{s:1},{incense:1}],r=gifts[rnd(gifts.length)];give(r);if(hearts(b)>=3&&Math.random()<.2&&g.prints<5){g.prints++;toast('¡También ha olfateado una huella misteriosa!')}
+ save();burst();toast(`${CARDS[b][0]} te regala: ${rewardList(r)}`);setTimeout(()=>{if($('screen').dataset.n==='aventura'&&!$('screen').hidden)openScreen('aventura')},700)}
+// ---------- El enigma del mago: uno al día, se puede hacer en casa ----------
+function seeded(n,fn){const real=Math.random;let s=n%233280||1;Math.random=()=>(s=(s*9301+49297)%233280)/233280;try{return fn()}finally{Math.random=real}}
+const riddleHtml=()=>{const done=G().riddle.day===day()&&G().riddle.done;return`<div class="item"><div><b>El enigma del mago</b><small>${done?'Resuelto. Mañana habrá otro.':'Uno nuevo cada día, sin salir de casa. Premio: 1 huella y 300 de polvo.'}${G().wise?` Llevas ${G().wise} resueltos.`:''}</small></div><button id="riddle" ${done?'disabled':''}>${done?'✔':'Resolver'}</button></div>`};
+function dailyRiddle(){const g=G();if(g.riddle.day!==day())g.riddle={day:day(),done:0,p:seeded(dayNumber()*7919,()=>repeatPuzzle('r'))};if(g.riddle.done)return;
+ show('<h2>El enigma del mago</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Más tarde</button>');
+ runPuzzle($('pz'),g.riddle.p,t=>$('msg').textContent=t,()=>{g.riddle.done=1;g.wise++;g.stats.solved++;advance('solve',1);give({print:1,dust:300});gain(80);checkMedals();save();hide();burst();sfx('win');toast('¡Bien resuelto! +1 huella y 300 de polvo');openScreen('aventura')})}
 // ---------- Pantallas ----------
-SCREENS.aventura=b=>{const g=G(),e=EVENTS[today()],w=week(),l=logDay(),top=WEEK.at(-1)[0],gd=g.guide,tick=v=>v?'✔':'○';
+SCREENS.aventura=b=>{const g=G(),e=EVENTS[today()],w=week(),l=logDay(),top=WEEK.at(-1)[0],tick=v=>v?'✔':'○';
  b.innerHTML=`<div class="event"><span>${e[2]}</span><div><b>${e[0]}</b><small>${e[1]}. Además, de 18 a 19 h es la hora mágica.</small></div></div>`+
- (gd&&gd.step<STEPS.length?`<h3>Primeros pasos</h3>${STEPS.map((s,n)=>`<div class="quest ${n<gd.step?'ok':''}"><span>${tick(n<gd.step)} ${s.t}</span></div>`).join('')}`:'')+
+ (guideLeft().length?`<h3>Primeros pasos</h3>${STEPS.map((s,n)=>{const ok=!guideLeft().includes(n);return`<div class="quest ${ok?'ok':''}"><span>${tick(ok)} ${s.t}</span></div>`}).join('')}`:'')+featHtml()+buddyHtml()+riddleHtml()+
  `<h3>Rastros misteriosos</h3><div class="item"><div><b>Huellas: ${g.prints}</b><small>${g.trail?'Estás siguiendo un rastro. Mira la flecha del mapa.':'Sigue las huellas andando: al final espera una criatura épica o legendaria que no huye.'}</small></div>${g.trail?'<button id="drop" class="s">Dejarlo</button>':`<button id="trail" ${g.prints?'':'disabled'}>Seguir</button>`}</div><small class="center">Ganas una huella al día y a veces en los santuarios.</small>`+
  `<h3>Reto de la semana: ${(w.m/1000).toFixed(1)} km</h3><div class="weekbar"><u style="width:${Math.min(100,w.m/top*100)}%"></u></div>${WEEK.map(([m,r],n)=>`<div class="quest ${n<w.done?'ok':''}"><span>${tick(n<w.done)} ${m/1000} km</span><small>${rewardList(r)}</small></div>`).join('')}`+
  `<h3>Hoy</h3><div class="quest ${g.firstCatch===day()?'ok':''}"><span>${tick(g.firstCatch===day())} Primera captura: triple premio</span></div><div class="quest ${g.firstSpin===day()?'ok':''}"><span>${tick(g.firstSpin===day())} Primer santuario: orbes extra</span></div>`+
  `<p class="center">Llevas ${l.caught} capturas, ${l.spins} santuarios y ${Math.round(l.walk)} m.${l.prev?`<br><small>La última vez: ${l.prev.caught} capturas y ${Math.round(l.prev.walk)} m.</small>`:''}<br><small>Mejor racha de lanzamientos: ${g.best}</small></p><div class="row"><button id="gosets">Colecciones</button></div>`;
- if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets')};
+ if($('trail'))$('trail').onclick=startTrail;if($('drop'))$('drop').onclick=()=>{endTrail();openScreen('aventura')};$('gosets').onclick=()=>openScreen('sets');if($('pet'))$('pet').onclick=petBuddy;if($('riddle'))$('riddle').onclick=dailyRiddle};
 SCREENS.sets=b=>{b.innerHTML=SETS.map(([name,ids,r],n)=>{const got=ids.filter(has).length,done=G().sets[n];return`<div class="set ${done?'done':''}"><b>${name} <small>${got}/${ids.length}</small></b><div>${ids.map(i=>has(i)?`<img alt="${CARDS[i][0]}" title="${CARDS[i][0]}" src="${creatureImg(i).src}">`:G().seen[i]?`<img alt="Vista" class="dim" src="${creatureImg(i).src}">`:'<i>?</i>').join('')}</div><small>Premio: ${rewardList(r)}</small>${done?'<em>✔ Completada</em>':got===ids.length?`<button data-n="${n}">Recoger premio</button>`:''}</div>`}).join('');
  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>claimSet(+x.dataset.n))};
 ICON.adventure='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 10l12-5 16 5 12-5v33l-12 5-16-5-12 5z" fill="#ffe6a8"/><path d="M16 5v33M32 10v33" stroke="#c99a52" stroke-width="2"/><path d="M10 34q4-12 14-10t12-10" fill="none" stroke="#e0455a" stroke-width="3" stroke-dasharray="4 4"/><path d="M34 9l8 8m0-8l-8 8" stroke="#e0455a" stroke-width="4" stroke-linecap="round"/></svg>';

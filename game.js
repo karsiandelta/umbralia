@@ -15,7 +15,7 @@ const dist=c=>Math.hypot(c.x-S.x,c.y-S.y);
 const ORBS={q:{name:'Orbe de cuarzo',k:1},l:{name:'Orbe de luna',k:1.5},s:{name:'Orbe solar',k:2.2}};
 const ess=i=>S.go.ess[i]||0,cardLv=i=>S.go.lv[i]||1;
 const basePower=i=>({c:100,r:180,e:300,l:500})[CARDS[i][1]]+(i*37)%60;
-const power=(i,lv=cardLv(i),shiny=S.shiny?.[i])=>Math.round(basePower(i)*(1+.12*(lv-1))*(shiny?1.1:1)*(1+.05*(typeof mastery==='function'?mastery(i):0)));
+const power=(i,lv=cardLv(i),shiny=S.shiny?.[i])=>Math.round(basePower(i)*(1+.12*(lv-1))*(shiny?1.1:1)*(1+.05*(typeof mastery==='function'?mastery(i):0)+.02*(typeof hearts==='function'?hearts(i):0)));
 const lvCost=i=>({dust:100*cardLv(i),ess:Math.ceil(cardLv(i)/2)+1});
 const lvMax=()=>Math.min(20,level()+2);
 function powerUp(i){const c=lvCost(i);if(cardLv(i)>=lvMax()||S.go.dust<c.dust||ess(i)<c.ess)return false;S.go.dust-=c.dust;S.go.ess[i]-=c.ess;S.go.lv[i]=cardLv(i)+1;save();sfx('win');return true}
