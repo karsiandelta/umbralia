@@ -1,0 +1,6 @@
+.tcg{display:block;width:100%;font-family:system-ui,sans-serif}
+.tcg .hero{animation:float 3s ease-in-out infinite}.tcg .spark{animation:tw 2.4s ease-in-out infinite}
+.tcg.l{filter:drop-shadow(0 0 7px #ffb020)}.tcg.e{filter:drop-shadow(0 0 5px #c45cff)}
+@keyframes float{50%{transform:translateY(-6px)}}@keyframes tw{50%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){.tcg *{animation:none!important}}
+.tcg.shiny{filter:drop-shadow(0 0 9px #8affee)}.tcg .holo{animation:holo 2.6s linear infinite}@keyframes holo{to{transform:translateX(420px)}}

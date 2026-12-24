@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umbralia: cartas</title>
+<meta name="claude:search" content="Galería con los diseños de las cartas coleccionables de fantasía de Umbralia, con marco según rareza y animaciones. Se puede filtrar por rareza y ampliar cada carta.">
+<link rel="stylesheet" href="cards.css">
+<style>body{margin:0;background:#14112b;color:#fff;font:16px system-ui,sans-serif;padding:16px}h1{margin:0 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}button{font:inherit;border:0;border-radius:20px;padding:6px 14px;background:#322a63;color:#fff;cursor:pointer}button.on{background:#7c5cff}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1000px}#g div{cursor:pointer}
+#z{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center}#z div{width:min(90vw,56vh)}</style></head><body>
+<h1>Cartas de Umbralia</h1><nav id="f"></nav><div id="g"></div><div id="z"><div></div></div>
+<script src="cards.js"></script><script>
+const g=document.getElementById('g'),f=document.getElementById('f'),z=document.getElementById('z');
+const show=r=>{g.innerHTML=CARDS.map((k,i)=>!r||k[1]===r?`<div data-i="${i}">${cardSVG(i)}</div>`:'').join('');[...f.children].forEach(b=>b.className=b.dataset.r===r?'on':'')};
+[['','Todas'],...Object.entries(R).map(([k,v])=>[k,v[0]])].forEach(([r,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.r=r;b.onclick=()=>show(r);f.append(b)});
+g.onclick=e=>{const d=e.target.closest('[data-i]');if(d){z.firstElementChild.innerHTML=cardSVG(+d.dataset.i);z.style.display='flex'}};z.onclick=()=>z.style.display='none';show('');
+</script></body></html>
