@@ -47,6 +47,7 @@ function catchBonus(e){const g=G(),lines=[];let xp=0,dust=0,ess=0;const base=XP[
  if(e.bonus>1.3){g.combo++;g.best=Math.max(g.best,g.combo);if(g.combo>1){const x=Math.min(g.combo,10)*10;xp+=x;lines.push(`Racha de buenos lanzamientos ×${g.combo}: +${x} XP`)}}else g.combo=0;
  if(today()===0){xp+=base;lines.push('Domingo dorado: experiencia doble')}if(today()===1){ess+=es;lines.push('Lunes de esencias: esencias dobles')}if(today()===2){dust+=du;lines.push('Martes de polvo: polvo doble')}
  if(e.critical){xp+=50;lines.push('Captura crítica: +50 XP')}
+ if(e.special)g.stats.trails=(g.stats.trails||0)+1;
  logDay().caught++;return{xp,dust,ess,lines}}
 {const base=spinReward;spinReward=function(s){const g=G(),first=g.firstSpin!==day(),got=base(s);logDay().spins++;
  if(first){g.firstSpin=day();got.q+=5;got.l=(got.l||0)+2;g.orbs.q+=5;g.orbs.l+=2;setTimeout(()=>toast('Primer santuario del día: +5 orbes y 2 de luna'),600)}
@@ -124,10 +125,10 @@ function petBuddy(){const g=G(),b=g.buddy;sfx('spin');const img=$('budimg');img.
  save();burst();toast(`${CARDS[b][0]} te regala: ${rewardList(r)}`);setTimeout(()=>{if($('screen').dataset.n==='aventura'&&!$('screen').hidden)openScreen('aventura')},700)}
 // ---------- El enigma del mago: uno al día, se puede hacer en casa ----------
 function seeded(n,fn){const real=Math.random;let s=n%233280||1;Math.random=()=>(s=(s*9301+49297)%233280)/233280;try{return fn()}finally{Math.random=real}}
-const riddleHtml=()=>{const done=G().riddle.day===day()&&G().riddle.done;return`<div class="item"><div><b>El enigma del mago</b><small>${done?'Resuelto. Mañana habrá otro.':'Uno nuevo cada día, sin salir de casa. Premio: 1 huella y 300 de polvo.'}${G().wise?` Llevas ${G().wise} resueltos.`:''}</small></div><button id="riddle" ${done?'disabled':''}>${done?ico('check'):'Resolver'}</button></div>`};
+const riddleHtml=()=>{const done=G().riddle.day===day()&&G().riddle.done;return`<div class="item"><div><b>El enigma del mago</b><small>${done?'Resuelto. Mañana habrá otro.':'Uno nuevo cada día, sin salir de casa. Premio: orbes y polvo; cada tres resueltos, una huella.'}${G().wise?` Llevas ${G().wise} resueltos.`:''}</small></div><button id="riddle" ${done?'disabled':''}>${done?ico('check'):'Resolver'}</button></div>`};
 function dailyRiddle(){const g=G();if(g.riddle.day!==day())g.riddle={day:day(),done:0,p:seeded(dayNumber()*7919,()=>repeatPuzzle('r'))};if(g.riddle.done)return;
  show('<h2>El enigma del mago</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Más tarde</button>');
- runPuzzle($('pz'),g.riddle.p,t=>$('msg').textContent=t,()=>{g.riddle.done=1;g.wise++;g.stats.solved++;advance('solve',1);give({print:1,dust:300});gain(80);checkMedals();save();hide();burst();sfx('win');toast('¡Bien resuelto! +1 huella y 300 de polvo');openScreen('aventura')})}
+ runPuzzle($('pz'),g.riddle.p,t=>$('msg').textContent=t,()=>{g.riddle.done=1;g.wise++;g.stats.wise=g.wise;g.stats.solved++;advance('solve',1);const third=g.wise%3===0;give(third?{print:1,dust:300}:{q:8,dust:300});gain(80);checkMedals();save();hide();burst();sfx('win');toast(third?'¡Bien resuelto! +1 huella y 300 de polvo':'¡Bien resuelto! +8 orbes y 300 de polvo');openScreen('aventura')})}
 // ---------- Pantallas ----------
 SCREENS.aventura=b=>{const g=G(),e=EVENTS[today()],w=week(),l=logDay(),top=WEEK.at(-1)[0],tick=v=>ico(v?'check':'todo');
  b.innerHTML=`<div class="event">${ico(e[2],'big-ico')}<div><b>${e[0]}</b><small>${e[1]}. Además, de 18 a 19 h es la hora mágica.</small></div></div>`+
@@ -141,3 +142,7 @@ SCREENS.sets=b=>{b.innerHTML=SETS.map(([name,ids,r],n)=>{const got=ids.filter(ha
  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>claimSet(+x.dataset.n))};
 {const base=openScreen;openScreen=function(n){base(n);if(n==='aventura')$('stitle').textContent='Aventura';if(n==='sets')$('stitle').textContent='Colecciones';
  if(n==='menu'){const grid=$('sbody').querySelector('.mgrid');if(!grid)return;for(const[k,name,icon]of[['sets','Colecciones',ICON.sets],['aventura','Aventura',ICON.adventure]]){const x=document.createElement('button');x.innerHTML=`${icon}<span>${name}</span>`;x.onclick=()=>openScreen(k);grid.prepend(x)}}}}
+MEDALS.push(['trails','Sigue las huellas',[1,10,40]],['wise','Aprendiz del mago',[3,15,50]]);
+// Quien ya jugaba recibe una vez el aviso de las novedades
+setTimeout(()=>{try{if(localStorage.getItem('umbralia_news3'))return;const used=S.walk>0||G().stats.caught>0;if(used&&$('modal').style.display==='flex')return;localStorage.setItem('umbralia_news3','1');if(!used||busyScreen())return}catch(e){return}
+ show(`<h2>Novedades</h2><p><b>Aventura</b> (en el menú): evento de cada día, criatura del día, enigma del mago y reto semanal.</p><p><b>Rastros:</b> sigue las huellas andando hasta una criatura especial.</p><p><b>Manadas, colecciones, maestría</b> y un compañero que te hace regalos.</p><button id="newsgo">Ver Aventura</button> <button class="s" onclick="hide()">Luego</button>`);$('newsgo').onclick=()=>openScreen('aventura')},2500);
