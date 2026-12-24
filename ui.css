@@ -69,3 +69,8 @@ input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}.reveal{animation:flip .8s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:scale(.8);opacity:0}}@keyframes flip{0%{transform:perspective(700px) rotateY(180deg) scale(.4);filter:brightness(3)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* sellos y evolución */
+.stamps{display:flex;gap:6px;justify-content:center;margin-bottom:4px}.stamps span{width:40px;height:40px;border-radius:50%;border:2px dashed #7c5cff;display:grid;place-items:center;font-weight:800}.stamps .ok{background:linear-gradient(#ffe08a,#e59a00);border-style:solid;border-color:#fff;color:#3a2200}
+.evo{position:relative;height:220px}.evo img{position:absolute;inset:0;margin:auto;width:200px;height:200px}.evo .from{animation:evoOut 2.2s forwards}.evo .to{opacity:0;animation:evoIn 2.2s forwards}#evoafter{opacity:0;animation:appear .5s 2.1s forwards}
+@keyframes evoOut{30%{filter:brightness(1.8)}60%{filter:brightness(0) invert(1);transform:scale(1.15)}75%,100%{opacity:0;transform:scale(.2);filter:brightness(0) invert(1)}}@keyframes evoIn{0%,65%{opacity:0;transform:scale(.2);filter:brightness(0) invert(1)}80%{opacity:1;transform:scale(1.2);filter:brightness(0) invert(1)}100%{opacity:1;transform:none;filter:none}}@keyframes appear{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.evo .from{opacity:0}.evo .to,#evoafter{opacity:1}}

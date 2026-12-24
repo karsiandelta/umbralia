@@ -61,7 +61,7 @@ function land(ms){const e=EN_,f=e.f,d=Math.hypot(f.tx-e.px,f.ty-e.py);
  const ratio=ringRadius(e,ms-e.t0)/(e.size*.46),near=d<e.size*.25,[word,bonus]=near&&ratio<.45?['¡Excelente!',1.7]:near&&ratio<.72?['¡Genial!',1.4]:near?['¡Bien!',1.15]:['¡Tocado!',1];
  const p=catchChance(bonus,f.spin),step=Math.cbrt(p);let n=0;while(n<3&&Math.random()<step)n++;
  Object.assign(e,{state:'absorb',at:ms,hx:f.tx,hy:f.ty,shakes:Math.max(1,n),ok:n===3,bonus,spinThrow:f.spin,shake:.8,honey:false});if(n===3)e.shakes=3;
- say(word+(f.spin?' Lanzamiento con efecto':''));sparks(f.tx,f.ty,'#ffe08a');sfx('hit');navigator.vibrate?.(60);encBar()}
+ if(bonus>1.3)taskEvent('great',1);say(word+(f.spin?' Lanzamiento con efecto':''));sparks(f.tx,f.ty,'#ffe08a');sfx('hit');navigator.vibrate?.(60);encBar()}
 function again(){const e=EN_;e.state='ready';if(e.boss){if(e.throws<=0){return endEncounter(`El ${CARDS[e.card][0]} se ha esfumado en la grieta.`)}}
  else if(!S.go.orbs[e.orb]){const k=['q','l','s'].find(k=>S.go.orbs[k]);if(k)e.orb=k;else return endEncounter('Te has quedado sin orbes. Gira santuarios o camina para conseguir más.')}encBar()}
 function escape(y){const e=EN_;sparks(e.hx,y,'#ff8ad8');sfx('fail');e.pop=performance.now();
@@ -74,7 +74,7 @@ function sealPuzzle(){const e=EN_,p=S.own[e.card]?repeatPuzzle(e.rar):CARDS[e.ca
  const fail=()=>{hide();e.pop=performance.now();if(e.wild)removeWild(e.wild);endEncounter(`El sello se ha roto y ${CARDS[e.card][0]} se ha ido.`)};
  $('letgo').onclick=fail;runPuzzle($('pz'),p,t=>$('msg').textContent=t,()=>{hide();e.seal=true;S.go.stats.solved++;advance('solve',1);reward()},n=>{if(n>=3){fail();return true}})}
 function reward(){const e=EN_,i=e.card,[es,dust]=GAIN[e.rar],xp=Math.round(XP[e.rar]*(e.bonus>1.3?1.5:1)+(e.spinThrow?10:0)),shiny=e.shiny;
- const res=addCreature(i,shiny,{ess:es,dust,xp});S.go.stats.caught++;advance('catch',1);if(e.wild)removeWild(e.wild);checkMedals();save();draw();burst();closeEncounter();
+ const res=addCreature(i,shiny,{ess:es,dust,xp});S.go.stats.caught++;advance('catch',1);onCatch(i,e.bonus,e.spinThrow);if(e.wild)removeWild(e.wild);checkMedals();save();draw();burst();closeEncounter();
  show(`<h2>${res.fresh?'¡Criatura nueva!':'¡Capturada!'}${shiny?' ✨':''}</h2><div class="big reveal">${cardSVG(i,false,S.shiny?.[i])}</div><p class="msg">+${xp+(res.fresh?100:0)} XP · +${es} esencias · +${dust} polvo</p><div class="row"><button onclick="hide()">Seguir</button></div>`)}
 function endEncounter(text){closeEncounter();save();draw();show(`<h2>Oh…</h2><p>${text}</p><button onclick="hide()">Vale</button>`)}
 function closeEncounter(){cancelAnimationFrame(encLoop.id);EN_=null;$('enc').hidden=true}

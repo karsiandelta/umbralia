@@ -1,7 +1,7 @@
 // Progresión: experiencia y niveles, misiones diarias, medallas, reliquia que se carga andando y confeti.
 const XP={c:10,r:25,e:60,l:150},TITLES=['Aprendiz','Rastreador','Explorador','Guardián','Hechicero','Archimago','Leyenda'];
 const QUESTS=[['walk','Camina 500 m',500],['catch','Captura 5 criaturas',5],['spin','Gira 3 santuarios',3],['solve','Resuelve 2 enigmas',2]];
-const MEDALS=[['caught','Cazador de criaturas',[10,50,200]],['species','Sabio del bestiario',[10,20,36]],['km','Caminante (km)',[5,25,100]],['spins','Peregrino de santuarios',[10,60,250]],
+const MEDALS=[['caught','Cazador de criaturas',[10,50,200]],['species','Sabio del bestiario',[10,25,42]],['km','Caminante (km)',[5,25,100]],['spins','Peregrino de santuarios',[10,60,250]],
  ['hatched','Cuidador de huevos',[3,15,50]],['raids','Cierra grietas',[1,10,40]],['solved','Maestro de enigmas',[5,25,100]],['shiny','Brillo raro',[1,5,20]]];
 const RELIC=300;
 const level=()=>Math.floor(Math.sqrt((S.xp||0)/40))+1,floorXP=l=>40*(l-1)**2;
@@ -19,7 +19,7 @@ function checkMedals(){for(const[k,name]of MEDALS){const t=medalTier(k);if(t>(S.
 function onWin(i,fails){const rar=CARDS[i][1],perfect=fails===0;S.shiny=S.shiny||{};
  const shiny=perfect&&Math.random()<.2;if(shiny)S.shiny[i]=true;
  const xp=Math.round(XP[rar]*(perfect?1.5:1)*(shiny?2:1));S.go.stats.solved++;advance('solve',1);gain(xp);return{xp,shiny,perfect}}
-function onWalk(d){advance('walk',d);S.relic=(S.relic||0)+d;if(S.relic>=RELIC){S.relic%=RELIC;spawn('r');toast('¡Tu reliquia despierta! Cofre raro cerca');navigator.vibrate?.([100,60,100]);burst()}walkItems(d)}
+function onWalk(d){advance('walk',d);taskEvent('walk',d);S.relic=(S.relic||0)+d;if(S.relic>=RELIC){S.relic%=RELIC;spawn('r');toast('¡Tu reliquia despierta! Cofre raro cerca');navigator.vibrate?.([100,60,100]);burst()}walkItems(d)}
 // Confeti
 function burst(){const c=document.getElementById('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const P=Array.from({length:110},()=>({x:c.width/2,y:c.height*.42,vx:(Math.random()-.5)*13,vy:-Math.random()*12-2,s:3+Math.random()*6,h:['#ffd34d','#7c5cff','#4fd8ff','#ff6fae','#7dff9b'][Math.random()*5|0],r:Math.random()*6}));let n=0;

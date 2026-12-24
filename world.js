@@ -65,7 +65,7 @@ function initWorld(){const cv=document.getElementById('cv');let r;
  r.setPixelRatio(Math.min(devicePixelRatio,1.6));const scene=new THREE.Scene(),[,horizon,tint]=skyColors();scene.background=skyTexture();scene.fog=new THREE.Fog(horizon,260,560);
  const cam=new THREE.PerspectiveCamera(52,1,1,1400);scene.add(new THREE.HemisphereLight('#dfe6ff','#3a5a40',.95));const sun=new THREE.DirectionalLight('#ffe2b0',.6);sun.position.set(60,120,40);scene.add(sun);
  const ground=mesh(new THREE.PlaneGeometry(2400,2400),basic(new THREE.Color('#7ecb94').multiply(new THREE.Color(tint))),0,-.4,0,scene);ground.rotation.x=-Math.PI/2;
- const tiles=new THREE.Group(),trees=new THREE.Group(),player=wizard(av());scene.add(tiles,trees,player);
+ const tiles=new THREE.Group(),trees=new THREE.Group(),player=wizard(av());player.scale.setScalar(1.25);scene.add(tiles,trees,player);
  const reach=flatRing(REACH-1,REACH,'#ffffff',.55,scene,.6),pulse=flatRing(.9,1,'#ffffff',.5,scene,.7);
  const n=160,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=hash(i,1)*300-150;pos[i*3+1]=3+hash(i,2)*30;pos[i*3+2]=hash(i,3)*300-150}
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const flies=new THREE.Points(pg,new THREE.PointsMaterial({color:isNight()?'#fff27a':'#ffffff',size:1.2}));scene.add(flies);
@@ -87,7 +87,7 @@ function tap(e){const cv=W.r.domElement,b=cv.getBoundingClientRect(),mx=e.client
  if(best)return onTapThing(best.kind,best.ref);
  W.ray.setFromCamera({x:mx/b.width*2-1,y:-my/b.height*2+1},W.cam);const p=W.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());if(p)onTapGround(p.x,p.z)}
 function resize(){if(!W)return;const v=document.getElementById('view');if(!v.clientWidth)return;W.r.setSize(v.clientWidth,v.clientHeight,false);W.cam.aspect=v.clientWidth/v.clientHeight;W.cam.updateProjectionMatrix()}
-function updateHero(){if(!W)return;W.scene.remove(W.player);W.player=wizard(av());W.scene.add(W.player)}
+function updateHero(){if(!W)return;W.scene.remove(W.player);W.player=wizard(av());W.player.scale.setScalar(1.25);W.scene.add(W.player)}
 function syncMap(map,items,make,place){for(const[k,o]of map)if(!items.includes(k)){W.scene.remove(o);map.delete(k)}
  for(const k of items)if(!map.has(k)){const o=make(k);place(o,k);W.scene.add(o);map.set(k,o)}}
 function syncWorld(){if(!W)return;updateTiles();

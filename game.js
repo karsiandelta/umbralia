@@ -5,7 +5,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 // Las partidas anteriores se conservan: solo se añade lo nuevo que falte.
 function upgradeSave(){const d={orbs:{q:30,l:5,s:2},honey:3,incense:1,incenseUntil:0,dust:500,ess:{},lv:{},wild:[],seen:{},shr:{},raids:{},eggs:[{km:500,walked:0}],buddy:null,buddyWalk:0,orbWalk:0,med:{},uid:1,mute:false,
   stats:{caught:0,spins:0,hatched:0,raids:0,solved:0}};
- const g=S.go=Object.assign({},d,S.go);g.orbs=Object.assign({},d.orbs,g.orbs);g.stats=Object.assign({},d.stats,g.stats);g.wild=(g.wild||[]).filter(w=>CARDS[w.id]);
+ const g=S.go=Object.assign({},d,{tasks:[],stamps:0,stampDay:''},S.go);g.orbs=Object.assign({},d.orbs,g.orbs);g.stats=Object.assign({},d.stats,g.stats);g.wild=(g.wild||[]).filter(w=>CARDS[w.id]);
  for(const k in S.own)g.seen[k]=1;S.chests=(S.chests||[]).filter(c=>CARDS[c.id])}
 upgradeSave();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -22,18 +22,19 @@ function powerUp(i){const c=lvCost(i);if(cardLv(i)>=lvMax()||S.go.dust<c.dust||e
 function newDay(){if(S.day===day())return;S.streak=S.day===day(-1)?S.streak+1:1;S.day=day();S.today={walk:0,solved:0,claimed:0};
  spawn(S.streak>=3?'r':null);const g=S.go;g.orbs.q=Math.max(g.orbs.q+10,20);g.honey++;if(S.streak%7===0){g.orbs.s+=5;addEgg(2000)}setTimeout(()=>toast(`Regalo del día ${S.streak}: +10 orbes y 1 miel`),900);save()}
 function rarity(){S.n++;if(S.n%12==0)return'l';if(S.n%6==0)return'e';const r=Math.random();return r<.64?'c':r<.88?'r':r<.98?'e':'l'}
-function spawn(force){const r=force||rarity();let pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r);
+function spawn(force){const r=force||rarity();let pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r&&!evolved(i));
  const fresh=pool.filter(i=>!S.own[i]&&!S.chests.some(c=>c.id===i));if(fresh.length)pool=fresh;
  const a=Math.random()*6.283,d=50+Math.random()*130;S.chests.push({id:pool[rnd(pool.length)],x:S.x+Math.cos(a)*d,y:S.y+Math.sin(a)*d});
  if(S.chests.length>6)S.chests.shift()}
 // ---------- Criaturas salvajes ----------
 const featured=()=>'BFM'[Math.floor(Date.now()/864e5)%3];
-function wildCard(rar){const pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===rar),night=isNight();
+function wildCard(rar){const pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===rar&&!evolved(i)),night=isNight();
  const w=pool.map(i=>(NIGHT.includes(i)?night?3:.35:1)*(ELEM[i]===featured()?2:1)*(S.own[i]?1:1.3));let r=Math.random()*w.reduce((a,b)=>a+b,0);
  for(let n=0;n<pool.length;n++)if((r-=w[n])<=0)return pool[n];return pool[0]}
 function spawnWild(near){const r=Math.random(),rar=r<.66?'c':r<.89?'r':r<.98?'e':'l',a=Math.random()*6.283,d=near?14+Math.random()*(REACH-18):REACH+5+Math.random()*120;
- const id=wildCard(rar);S.go.wild.push({uid:S.go.uid++,id,x:S.x+Math.cos(a)*d,y:S.y+Math.sin(a)*d,exp:Date.now()+(240+rnd(360))*1000,shiny:Math.random()<1/40});S.go.seen[id]=S.go.seen[id]||1}
+ const id=wildCard(rar);S.go.wild.push({uid:S.go.uid++,id,x:S.x+Math.cos(a)*d,y:S.y+Math.sin(a)*d,exp:Date.now()+(240+rnd(360))*1000,shiny:Math.random()<1/40});S.go.seen[id]=S.go.seen[id]||1;announce(S.go.wild.at(-1))}
 let lastNear=0;
+function announce(w){const r=CARDS[w.id][1];if((r==='e'||r==='l')&&gpsOn){toast(`¡Algo ${r==='l'?'legendario':'épico'} ha aparecido cerca!`);navigator.vibrate?.([80,60,80]);sfx('boom')}}
 function tickWild(){const g=S.go,now=Date.now(),before=g.wild.map(w=>w.uid).join();g.wild=g.wild.filter(w=>w.exp>now&&dist(w)<260);
  const target=g.incenseUntil>now?12:7,filling=g.wild.length<3;
  if(!g.wild.some(w=>dist(w)<=REACH)&&now-lastNear>(g.incenseUntil>now?8000:25000)&&g.wild.length<target+2){lastNear=now;spawnWild(true)}
@@ -51,7 +52,7 @@ function visibleSpots(){if(!origin)return[];const cos=Math.cos(origin.la*Math.PI
  const list=[];for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){if(chash(i,j,1)>.6)continue;
   const pla=(i+.15+.7*chash(i,j,2))*DLAT,plo=(j+.15+.7*chash(i,j,3))*dlon,type=chash(i,j,4)*5|0,k=i+':'+j;
   const s={key:k,type,name:SHRINE_NAMES[type][1]+' '+SHRINE_OF[chash(i,j,5)*SHRINE_OF.length|0],x:origin.x+(plo-origin.lo)*111320*cos,y:origin.y-(pla-origin.la)*110540};
-  if(chash(i,j,6)<.14&&chash(i,j,hour)<.6&&S.go.raids[k]!==hour){const pool=CARDS.map((c,n)=>n).filter(n=>CARDS[n][1]===(chash(j,i,hour)<.25?'l':'e'));s.rift={card:pool[chash(i+hour,j,7)*pool.length|0],hour}}
+  if(chash(i,j,6)<.14&&chash(i,j,hour)<.6&&S.go.raids[k]!==hour){const pool=CARDS.map((c,n)=>n).filter(n=>!evolved(n)&&CARDS[n][1]===(chash(j,i,hour)<.25?'l':'e'));s.rift={card:pool[chash(i+hour,j,7)*pool.length|0],hour}}
   list.push(s)}
  spotCache={key,list};return list}
 const SHRINE_WAIT=5*60e3;
@@ -63,7 +64,7 @@ function spinReward(s){const g=S.go,got={q:2+rnd(3)},r=Math.random;S.go.shr[s.ke
  if(r()<.22){const km=[500,500,500,1000,1000,2000][rnd(6)];if(addEgg(km))got.egg=km}
  g.orbs.q+=got.q;g.orbs.l+=got.l||0;g.orbs.s+=got.s||0;g.honey+=got.honey||0;g.incense+=got.incense||0;g.shr[s.key]=Date.now();
  for(const k in g.shr)if(Date.now()-g.shr[k]>30*864e5)delete g.shr[k];
- g.stats.spins++;advance('spin',1);gain(got.first?60:20);checkMedals();save();return got}
+ g.stats.spins++;advance('spin',1);taskEvent('spin',1);got.task=newTask();gain(got.first?60:20);checkMedals();save();return got}
 const hatchQueue=[];
 function walkItems(d){const g=S.go;g.orbWalk+=d;while(g.orbWalk>=80){g.orbWalk-=80;g.orbs.q++}
  g.eggs.slice(0,2).forEach(e=>e.walked+=d);for(const e of g.eggs.slice(0,2))if(e.walked>=e.km){g.eggs.splice(g.eggs.indexOf(e),1);hatchQueue.push(e)}
@@ -124,11 +125,12 @@ function removeWild(w){S.go.wild=S.go.wild.filter(x=>x!==w);save();syncWorld()}
 function startGPS(){const no=()=>{note='Aquí no se puede usar el GPS.';hud()};if(!navigator.geolocation)return no();
  navigator.wakeLock?.request('screen').catch(()=>{});
  if(watch!==null)navigator.geolocation.clearWatch(watch);$('gps').hidden=true;
- watch=navigator.geolocation.watchPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>50){note='Señal GPS débil, esperando…';return hud()}note='';$('gps').hidden=true;
+ watch=navigator.geolocation.watchPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;$('gps').hidden=true;
+  if(ac>(gpsOn?50:500)){note='Señal GPS débil: sal a un sitio abierto.';return hud()}note=ac>50?'Señal GPS débil: sal a un sitio abierto.':'';
   const first=!gpsOn;gpsOn=true;target=null;
   if(first){origin={la,lo,x:S.x,y:S.y};last={x:S.x,y:S.y,t:p.timestamp};streets(origin);tickWild();draw()}
   const x=origin.x+(lo-origin.lo)*111320*Math.cos(origin.la*Math.PI/180),y=origin.y-(la-origin.la)*110540,d=Math.hypot(x-last.x,y-last.y);
-  if(d<Math.max(3,Math.min(12,ac*.4)))return;const now=p.timestamp,fast=d/Math.max(1,(now-last.t)/1000)>4.5;last={x,y,t:now};
+  if(ac>50||d<Math.max(3,Math.min(12,ac*.4)))return;const now=p.timestamp,fast=d/Math.max(1,(now-last.t)/1000)>4.5;last={x,y,t:now};
   if(fast)lastFast=Date.now();
   if(d>100||fast){S.x=x;S.y=y;tickWild();save();draw();if(fast)toast('Vas muy deprisa: así no suma distancia.')}else move(x,y)},
   er=>{if(er.code===1){$('gps').hidden=false}note=er.code===1?'Ubicación denegada. Actívala en los ajustes.':'Buscando señal GPS… sal a un sitio abierto.';hud()},{enableHighAccuracy:true,maximumAge:1000})}
