@@ -26,26 +26,5 @@ const CARDS=[
 ['Reina del Umbral','l','Guarda la última puerta.',P('M18 96Q20 46 50 46Q80 46 82 96Z','#3a2a80')+C(50,42,19,'#f4d6c6')+P('M28 26L30 4L40 16L50 0L60 16L70 4L72 26Z','#ffb020')+C(50,18,4,'#e0455a')+eyes(42,58,42,5)+L('M43 52Q50 56 57 52','#8a3a55',3)+P('M50 66L58 78L50 92L42 78Z','#6ff'),{t:'pick',q:'Tres cofres, un solo tesoro y SOLO UN letrero dice la verdad.\nOro: «El tesoro está aquí».\nPlata: «El tesoro no está aquí».\nBronce: «El tesoro no está en el de oro».\n¿Dónde está?',o:['Oro','Plata','Bronce'],a:1,h:'Supón cada caso y cuenta cuántos letreros dicen la verdad.'}]
 ];
 
-const THEME={c:['#5b6b80','#1f2a3d','#c7d3e3'],r:['#2477c9','#0c2450','#8fd0ff'],e:['#8a35c9','#2a0b4a','#e3b0ff'],l:['#d98a00','#4a2200','#ffe08a']};
-const SCENE={hill:'<path d="M0 170Q50 130 100 160T200 150V230H0Z" fill="#ffffff22"/><path d="M0 195Q70 170 120 190T200 185V230H0Z" fill="#00000033"/>',
- peaks:'<path d="M0 190L50 110L85 165L130 90L200 190V230H0Z" fill="#ffffff1f"/>',
- waves:'<path d="M0 170q25-18 50 0t50 0t50 0t50 0V230H0Z" fill="#ffffff22"/><path d="M0 196q25-18 50 0t50 0t50 0t50 0V230H0Z" fill="#00000033"/>',
- towers:'<path d="M10 200V120l12-18l12 18v80ZM160 200V100l16-24l16 24v100ZM40 200V160H155V200Z" fill="#00000044"/>'};
-const BACK=['hill','hill','hill','hill','towers','towers','peaks','hill','peaks','peaks','waves','waves','towers','towers','peaks','waves','peaks','waves','peaks','towers'];
+// El dibujo de la carta está en cardart.js y las ilustraciones en art.js.
 let uid=0;
-function cardSVG(i,locked,shiny){const k=CARDS[i],[c1,c2,hi]=THEME[k[1]],id='g'+(uid++),stars={c:1,r:2,e:3,l:4}[k[1]];
- const words=k[2].split(' '),lines=[''];for(const w of words){if((lines.at(-1)+' '+w).length>30)lines.push(w);else lines[lines.length-1]+=(lines.at(-1)?' ':'')+w}
- const sparks=[[30,58],[172,70],[24,130],[178,145],[150,48],[52,42]].slice(0,stars+2).map(([x,y],n)=>`<circle class="spark" style="animation-delay:${n*.4}s" cx="${x}" cy="${y}" r="2.5" fill="${hi}"/>`).join('');
- return `<svg xmlns="http://www.w3.org/2000/svg" class="tcg ${k[1]}${shiny&&!locked?' shiny':''}" viewBox="0 0 200 300" role="img" aria-label="${locked?'Carta sin descubrir':k[0]}">
-<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
-<radialGradient id="${id}h"><stop offset="0" stop-color="${hi}" stop-opacity=".75"/><stop offset="1" stop-color="${hi}" stop-opacity="0"/></radialGradient><filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="d"/><feFlood flood-color="#120a22"/><feComposite in2="d" operator="in" result="edge"/><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="18" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feOffset in="SourceAlpha" dx="-4" dy="-5" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="rim"/><feFlood flood-color="#120a22" flood-opacity=".35"/><feComposite in2="rim" operator="in" result="shade"/><feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="sp2"/></feMerge></filter><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#ff8ad8" stop-opacity=".35"/><stop offset=".55" stop-color="#8affee" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><rect x="12" y="34" width="176" height="196" rx="8"/></clipPath></defs>
-<rect x="2" y="2" width="196" height="296" rx="16" fill="${c2}" stroke="${hi}" stroke-width="4"/>
-<rect x="12" y="34" width="176" height="196" rx="8" fill="url(#${id})"/>
-<g clip-path="url(#${id}c)"><circle cx="100" cy="118" r="88" fill="url(#${id}h)"/>${locked?'':`<g transform="translate(0 0)">${SCENE[BACK[i]]}</g>`}${sparks}
-<ellipse cx="100" cy="203" rx="52" ry="9" fill="#0006"/><g class="hero"><g transform="translate(25 55) scale(1.5)" ${locked?'style="filter:brightness(0);opacity:.55"':`filter="url(#${id}f)"`}>${k[3]}</g></g></g>
-${shiny&&!locked?`<rect class="holo" x="-200" y="34" width="200" height="196" fill="url(#${id}s)" clip-path="url(#${id}c)"/>`:''}
-<rect x="12" y="34" width="176" height="196" rx="8" fill="none" stroke="${hi}" stroke-width="1.5"/>
-<text x="100" y="23" text-anchor="middle" font-size="${k[0].length>20?12:14}" font-weight="700" fill="#fff">${locked?'???':k[0]}</text>
-<text x="100" y="250" text-anchor="middle" font-size="14" fill="${hi}">${'★'.repeat(stars)}</text>
-<text x="100" y="${lines.length>1?268:274}" text-anchor="middle" font-size="10.5" fill="#fff">${(locked?['Aún sin descubrir']:lines).map((t,n)=>`<tspan x="100" dy="${n?13:0}">${t}</tspan>`).join('')}</text>
-<text x="100" y="293" text-anchor="middle" font-size="8" fill="${hi}">${R[k[1]][0].toUpperCase()} · ${i+1}/${CARDS.length}</text></svg>`}

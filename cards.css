@@ -1,6 +1,10 @@
-.tcg{display:block;width:100%;font-family:system-ui,sans-serif}
-.tcg .hero{animation:float 3s ease-in-out infinite}.tcg .spark{animation:tw 2.4s ease-in-out infinite}
-.tcg.l{filter:drop-shadow(0 0 7px #ffb020)}.tcg.e{filter:drop-shadow(0 0 5px #c45cff)}
-@keyframes float{50%{transform:translateY(-6px)}}@keyframes tw{50%{opacity:.1}}
+.tcg{display:block;width:100%;font-family:Nunito,system-ui,sans-serif}
+.tcg .cname{font-family:Cinzel,Georgia,serif;font-weight:900}.tcg .cdesc{font-weight:700}.tcg .cfoot{font-weight:900}
+/* solo las cartas grandes se mueven: ahorra batería en el bestiario */
+.big .tcg .hero,.zoom .tcg .hero{animation:float 3.2s ease-in-out infinite}
+.tcg .spark{animation:tw 2.2s ease-in-out infinite}
+.tcg .holo{animation:holo 3.4s linear infinite}
+.big .tcg.l,.zoom .tcg.l{filter:drop-shadow(0 0 9px #ffb020aa)}.big .tcg.e,.zoom .tcg.e{filter:drop-shadow(0 0 7px #c45cffaa)}
+.big .tcg.shiny,.zoom .tcg.shiny{filter:drop-shadow(0 0 11px #8affee)}
+@keyframes float{50%{transform:translateY(-5px)}}@keyframes tw{50%{opacity:.15}}@keyframes holo{to{transform:translateX(440px)}}
 @media (prefers-reduced-motion:reduce){.tcg *{animation:none!important}}
-.tcg.shiny{filter:drop-shadow(0 0 9px #8affee)}.tcg .holo{animation:holo 2.6s linear infinite}@keyframes holo{to{transform:translateX(420px)}}

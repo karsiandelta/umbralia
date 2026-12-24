@@ -17,10 +17,9 @@ CARDS.push(
 ['Serpiente Cometa','e','Cruza el cielo dejando chispas.',L('M8 92Q12 66 36 70Q64 76 60 54Q56 34 36 42','#3ad6ff',13)+L('M8 92Q12 66 36 70Q64 76 60 54','#fff7',4)+P('M28 42Q28 16 56 18L80 30L60 48Q38 52 28 42Z','#6ae4ff')+P('M38 22L22 6L48 18ZM52 18L50 2L64 20Z','#ffd34d')+eyes(52,66,30,4)+L('M80 32Q92 30 96 20M80 32Q94 36 96 46','#ff6fae',2)+C(84,66,3,'#fff')+C(74,84,4,'#ffd34d')+C(22,22,3,'#fff'),{t:'pick',q:'Si 5 máquinas hacen 5 piezas en 5 minutos, ¿cuánto tardan 100 máquinas en hacer 100 piezas?',o:['100 minutos','5 minutos','20 minutos'],a:1,h:'¿Cuánto tarda una máquina en hacer una pieza?'}],
 ['Oso Constelación','l','Lleva el cielo nocturno en el lomo.',C(24,26,13,'#27307a')+C(76,26,13,'#27307a')+C(24,26,6,'#7a8cff')+C(76,26,6,'#7a8cff')+P('M10 96Q6 52 28 36Q50 18 72 36Q94 52 90 96Z','#2c3690')+E(50,58,17,13,'#8fa0ff')+E(50,52,7,5,'#10143a')+eyes(36,64,44,5)+L('M50 58V65M42 68Q50 72 58 68','#10143a',2)+L('M22 80L34 70L46 86L62 76L78 84','#ffe9a8',1.5)+C(22,80,3,'#ffe9a8')+C(34,70,3,'#fff')+C(46,86,3,'#ffe9a8')+C(62,76,4,'#fff')+C(78,84,3,'#ffe9a8')+P('M50 22L53 30L61 30L55 35L57 43L50 38L43 43L45 35L39 30L47 30Z','#ffe34d'),T('Un nenúfar dobla su tamaño cada día y cubre todo el lago en 48 días. ¿En qué día cubre la mitad?',['47','el 47','dia 47','el dia 47','cuarenta y siete'],'Piensa en el día anterior al último.')]
 );
-BACK.push('waves','hill','peaks','hill','waves','towers','towers','towers','towers','hill','waves','hill','peaks','peaks','peaks','peaks');
 // Elementos: B bosque, F brasa, M marea. Brasa gana a bosque, bosque a marea y marea a brasa.
 const ELEM=[...'BMBBFFFFMBMBBFFMMMFMMBBBMFMFFBMBFBFM'];
-const EN={B:['Bosque','🌿','#5fd67a'],F:['Brasa','🔥','#ff7a45'],M:['Marea','💧','#4fbdff']};
+const EN={B:['Bosque','leaf','#5fd67a'],F:['Brasa','flame','#ff7a45'],M:['Marea','drop','#4fbdff']};
 const BEATS={F:'B',B:'M',M:'F'};
 // Criaturas que salen más de noche.
 const NIGHT=[4,7,19,32,35];
@@ -34,4 +33,4 @@ CARDS.push(
 ['Puercoespino Jardín','e','En su espalda viven las abejas.',P('M2 80L8 56L-2 50L18 40L14 20L34 28L40 4L52 24L68 6L70 30L90 24L84 46L102 54L90 62L98 80Z','#3c6e4a')+E(50,74,32,22,'#f0c9a0')+eyes(38,62,68,6)+C(50,80,6,'#33202a')+C(18,40,8,'#ff6fae')+C(40,20,9,'#ffd34d')+C(68,22,8,'#8ad8ff')+C(86,48,7,'#ff6fae')+C(40,20,3,'#fff')+C(18,40,3,'#fff')+E(58,14,6,4,'#ffd34d')+L('M56 11v7M61 11v7','#222',2),null],
 ['Jabalí Roble','e','Sus colmillos aran bosques enteros.',P('M20 30Q10 4 36 14Q50 -8 64 14Q90 4 80 30Q60 22 50 34Q40 22 20 30Z','#3f9a48')+P('M10 92Q4 36 50 30Q96 36 90 92Z','#7a4a3a')+P('M20 44L8 24L38 36ZM80 44L92 24L62 36Z','#5a3228')+eyes(36,64,52,5)+L('M28 44L44 50M72 44L56 50','#2a1208',4)+E(50,70,20,14,'#c98a7a')+E(43,70,3,5,'#3a1a10')+E(57,70,3,5,'#3a1a10')+P('M30 70Q14 72 14 52Q22 66 34 64ZM70 70Q86 72 86 52Q78 66 66 64Z','#fff6dc')+C(34,18,4,'#c98b4a')+C(68,18,4,'#c98b4a'),null]
 );
-BACK.push('hill','waves','hill','peaks','hill','hill');ELEM.push('B','M','B','F','B','B');
+ELEM.push('B','M','B','F','B','B');
