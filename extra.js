@@ -15,3 +15,9 @@ function intro(force){try{if(!force&&localStorage.getItem('umbralia_intro'))retu
 function moveChests(){S.chests=[];while(S.chests.length<4)spawn(S.chests.length?null:'c');save();draw();hide()}
 function helpBox(){show(`<h2>Ayuda</h2><div class="row"><button onclick="intro(true)">Cómo se juega</button><button class="s" onclick="moveChests()">Cambiar los cofres de sitio</button><button class="s" onclick="hide()">Cerrar</button></div>`)}
 if('serviceWorker'in navigator&&window.self===window.top&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Actualización automática: si se publica una versión nueva, el juego se recarga solo (la partida está guardada).
+(()=>{if(window.self!==window.top||location.protocol==='file:')return;let seen=null,pending=false;
+ const stamp=async()=>{try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('last-modified')||r.headers.get('etag'):null}catch(e){return null}};
+ async function check(){const now=await stamp();if(now){if(seen&&now!==seen)pending=true;else seen=now}
+  if(pending&&document.getElementById('modal').style.display!=='flex'&&!document.querySelector('#avmsg')?.textContent.startsWith('Creando'))location.reload()}
+ check();setInterval(check,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
