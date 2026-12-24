@@ -1,105 +1,29 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Umbralia</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Juego de fantasía para buscar cofres andando y ganar cartas coleccionables resolviendo enigmas y puzles. Tiene mapa, álbum y racha diaria.">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#14112b;color:#f3eeff;font:16px/1.45 system-ui,sans-serif}
-main{max-width:480px;margin:0 auto;padding:12px 12px 80px}h1{font-size:22px;margin:4px 0}h2{margin:6px 0}
-.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pill{background:#251f4a;border-radius:20px;padding:4px 11px;font-size:14px}
-button{font:inherit;background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}button.s{background:#322a63}button:disabled{opacity:.45}
-#view{position:relative;height:min(62vh,560px)}#cv,#stage{width:100%;height:100%;border-radius:16px;touch-action:none;display:block}#osm{position:absolute;right:8px;bottom:4px;font-size:10px;background:#0008;padding:1px 5px;border-radius:6px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px;background:#0e0c1f}nav button{flex:1}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.card{text-align:center;font-size:12px;cursor:pointer}.big{max-width:260px;margin:auto}
-#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
-#box{background:#1d1840;border:2px solid #7c5cff;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:100%;overflow:auto;text-align:center}
-input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #7c5cff;background:#0e0c1f;color:#fff;margin:8px 0}
-.pz{display:grid;gap:6px;max-width:260px;margin:10px auto}.pz button{aspect-ratio:1;padding:0;font-size:22px}
-.on{background:#ffd34d!important}.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.msg{min-height:22px;color:#ffd34d}
-#stagebox{height:min(46vh,420px)}#stage{touch-action:pan-y}.file{display:block;background:#7c5cff;border-radius:10px;padding:12px;text-align:center;margin-top:8px;cursor:pointer}.file input{position:absolute;opacity:0;width:1px}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.opts label{display:flex;justify-content:space-between;align-items:center;background:#251f4a;border-radius:10px;padding:8px}select,input[type=color]{width:70px;margin:0}
-</style><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap"><link rel="stylesheet" href="ui.css"></head><body><main>
-<div style="display:flex;justify-content:space-between;align-items:center"><h1>Umbralia</h1><button class="s" onclick="helpBox()" aria-label="Ayuda">?</button></div><div class="bar" id="stats"></div>
-<section id="map"><div id="hud"></div><div id="view"><canvas id="cv"></canvas><span id="osm" hidden>© OpenStreetMap</span></div>
-<p id="hint"></p><div class="row"><button id="open" disabled>Abrir cofre</button><button class="s" id="gps">Usar mi GPS</button></div><h3>Misiones de hoy</h3><div id="quests"></div></section>
-<section id="house" hidden><div id="stagebox"><canvas id="stage"></canvas></div><div id="panel"></div></section>
-<section id="album" hidden><div class="row" id="trade"></div><br><div class="grid" id="grid"></div></section>
-</main>
-<nav><button data-t="map">Mapa</button><button class="s" data-t="album">Álbum</button><button class="s" data-t="yo">Yo</button><button class="s" data-t="casa">Casa</button></nav>
+<meta name="claude:search" content="Juego de fantasía para andar por el mapa, atrapar criaturas, girar santuarios, abrir cofres con enigmas y cerrar grietas.">
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap"><link rel="stylesheet" href="ui.css"></head><body>
+<div id="view"><canvas id="cv"></canvas></div>
+<p id="nogl" hidden>Tu navegador no puede mostrar el mapa 3D.</p>
+<div id="hudtop"><button id="bagchip" class="chipbtn" aria-label="Mochila"><i class="dot"></i><span id="orbs">0</span></button><div id="hint"></div><button id="north" class="round" aria-label="Mirar al norte"></button></div>
+<button id="gps" class="bigbtn" hidden>Activar GPS</button>
+<button id="hero" aria-label="Personaje"><span id="xpring"><b id="lvl">1</b></span><span><b id="ttl"></b><i class="rel"><u id="relicbar"></u></i></span></button>
+<button id="menubtn" aria-label="Menú"><svg viewBox="0 0 48 48"><path d="M24 4l6 13 14 7-14 7-6 13-6-13-14-7 14-7z" fill="#fff"/><circle cx="24" cy="24" r="6" fill="#7c5cff"/></svg></button>
+<button id="radar" aria-label="Criaturas cerca"></button>
+<span id="osm" hidden>© colaboradores de OpenStreetMap</span>
+<section id="screen" hidden><header><h1 id="stitle"></h1></header><div id="sbody"></div><div id="house" hidden><div id="stagebox"><canvas id="stage"></canvas></div><div id="panel"></div></div><button id="sclose" class="round" aria-label="Cerrar">✕</button></section>
+<section id="enc" hidden><canvas id="encv"></canvas><div id="encname"></div><button id="flee" class="round" aria-label="Huir">✕</button><p id="encmsg"></p><button id="honeybtn" class="enctool"></button><button id="orbbtn" class="enctool"></button></section>
+<section id="raid" hidden></section>
 <div id="toasts" aria-live="polite"></div><canvas id="fx"></canvas><div id="modal"><div id="box"></div></div>
-<script src="three.min.js"></script><script src="cards.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script>
+<script src="three.min.js"></script><script src="cards.js"></script><script src="creatures.js"></script><script src="map.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script><script src="game.js"></script><script src="encounter.js"></script><script src="raid.js"></script><script src="menu.js"></script>
 <script>
-const $=i=>document.getElementById(i),KEY='umbralia1';
-let S={own:{},chests:[],x:0,y:0,walk:0,streak:0,day:'',today:{walk:0,solved:0,claimed:0},n:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const day=(o=0)=>new Date(Date.now()+o*864e5).toLocaleDateString('sv');
-function newDay(){if(S.day===day())return;S.streak=S.day===day(-1)?S.streak+1:1;S.day=day();S.today={walk:0,solved:0,claimed:0};
- spawn(S.streak>=3?'r':null);save()}
-function rarity(){S.n++;if(S.n%12==0)return'l';if(S.n%6==0)return'e';const r=Math.random();return r<.64?'c':r<.88?'r':r<.98?'e':'l'}
-function spawn(force){const r=force||rarity();let pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r);
- const fresh=pool.filter(i=>!S.own[i]&&!S.chests.some(c=>c.id===i));if(fresh.length)pool=fresh;
- const a=Math.random()*6.283,d=50+Math.random()*130;S.chests.push({id:pool[Math.random()*pool.length|0],x:S.x+Math.cos(a)*d,y:S.y+Math.sin(a)*d});
- if(S.chests.length>6)S.chests.shift()}
-function stats(){$('stats').innerHTML=`<span class="pill">🃏 ${Object.keys(S.own).length}/${CARDS.length}</span><span class="pill">🔥 Racha ${S.streak}</span>`;hud()}
-const dist=c=>Math.hypot(c.x-S.x,c.y-S.y);let near=null,target=null;
-function draw(){const before=near;near=null;let best=null;for(const c of S.chests){const d=dist(c);if(!best||d<dist(best))best=c;if(d<=25)near=c}
- if(near&&near!==before&&gpsOn)navigator.vibrate?.(200);
- $('open').disabled=!near;$('hint').textContent=near?'¡Hay un cofre a tu alcance!':(best?`Cofre más cercano: ${Math.round(dist(best))} m. `:'')+(PREVIEW?'Vista previa: toca el suelo para andar.':gpsOn?'Camina y tu personaje andará contigo.':'Buscando tu posición GPS…');syncWorld()}
-function move(x,y){const d=Math.hypot(x-S.x,y-S.y);S.x=x;S.y=y;S.today.walk+=d;S.walk+=d;onWalk(d);save();stats();draw()}
-let gpsOn=false,origin=null,last=null;
-setInterval(()=>{if(!target||gpsOn)return;const dx=target.x-S.x,dy=target.y-S.y,d=Math.hypot(dx,dy);if(d<4){move(target.x,target.y);target=null}else move(S.x+dx/d*4,S.y+dy/d*4)},60);
-let watch=null;const PREVIEW=window.self!==window.top;
-function startGPS(){const no=()=>{$('hint').textContent='Aquí no se puede usar el GPS. Sigue en modo de prueba.'};if(!navigator.geolocation)return no();
- navigator.wakeLock?.request('screen').catch(()=>{});
- if(watch!==null)navigator.geolocation.clearWatch(watch);$('gps').hidden=true;
- watch=navigator.geolocation.watchPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>50){$('hint').textContent='Señal GPS débil, esperando…';return}gpsOn=true;target=null;$('gps').hidden=true;
-  if(!origin){origin={la,lo,x:S.x,y:S.y};last={x:S.x,y:S.y,t:p.timestamp};streets(origin)}
-  const x=origin.x+(lo-origin.lo)*111320*Math.cos(la*Math.PI/180),y=origin.y-(la-origin.la)*110540,d=Math.hypot(x-last.x,y-last.y);
-  if(d<Math.max(3,Math.min(12,ac*.4)))return;const now=p.timestamp,fast=d/Math.max(1,(now-last.t)/1000)>4;last={x,y,t:now};
-  if(d>100||fast){S.x=x;S.y=y;save();draw();if(fast)$('hint').textContent='Vas muy deprisa: así no suma distancia.'}else move(x,y)},er=>{if(er.code===1){$('gps').hidden=false;$('gps').textContent='Activar GPS'}$('hint').textContent=er.code===1?'Has denegado la ubicación. Actívala en los ajustes del navegador.':'Buscando señal GPS… sal a un sitio abierto.'},{enableHighAccuracy:true,maximumAge:1000})}
-$('gps').onclick=startGPS;
-function chime(){try{const a=chime.a||(chime.a=new AudioContext());[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+i*.11;o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(v).connect(a.destination);o.start(t);o.stop(t+.36)})}catch(e){}}
-function show(h){$('box').innerHTML=h;$('modal').style.display='flex'}
-let timers=[];function hide(){timers.forEach(clearTimeout);timers=[];$('modal').style.display='none'}
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!¡¿?°º]/g,'').trim();
-function puzzle(c){const i=c.id,k=CARDS[i],p=S.own[i]?c.p||(c.p=repeatPuzzle(k[1])):k[4];let fails=0;
- show(`<h2 style="color:${R[k[1]][1]}">Cofre ${R[k[1]][0].toLowerCase()}</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Dejarlo para luego</button>`);
- const z=$('pz'),msg=t=>$('msg').textContent=t;
- const wrong=()=>msg(++fails>=2&&p.h?'Pista: '+p.h:'No es eso. Prueba otra vez.');
- const win=()=>{chime();S.own[i]=(S.own[i]||0)+1;S.chests.splice(S.chests.indexOf(c),1);spawn();const got=onWin(i,fails);save();stats();draw();album();burst();
-  show(`<h2>${got.shiny?'✨ ¡Carta brillante! ✨':'¡Carta conseguida!'}</h2><div class="big reveal">${cardSVG(i,false,got.shiny)}</div><p class="msg">+${got.xp} XP${got.perfect?' · ¡A la primera!':''}</p><div class="row"><button onclick="hide()">Guardar</button></div>`)};
- if(p.t==='text'){z.innerHTML=`<p>${p.q}</p><form id="f"><input id="in" autocomplete="off" aria-label="Respuesta"><button>Responder</button></form>`;
-  $('f').onsubmit=e=>{e.preventDefault();p.a.map(norm).includes(norm($('in').value))?win():wrong()}}
- if(p.t==='pick'){z.innerHTML=`<p style="white-space:pre-line">${p.q}</p><div class="row"></div>`;
-  p.o.forEach((o,n)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>n===p.a?win():wrong();z.lastChild.append(b)})}
- const grid=(n,cnt,fn)=>{const d=document.createElement('div');d.className='pz';d.style.gridTemplateColumns=`repeat(${n},1fr)`;z.append(d);
-  return[...Array(cnt)].map((_,j)=>{const b=document.createElement('button');b.className='s';b.onclick=()=>fn(j);d.append(b);return b})};
- if(p.t==='lights'){const n=p.n,v=Array(n*n).fill(false);z.innerHTML='<p>Apaga todas las luces. Cada toque cambia esa casilla y sus vecinas.</p>';
-  const flip=j=>{const x=j%n,y=j/n|0;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<n&&Y<n)v[Y*n+X]^=1})};
-  do{for(let j=0;j<n*n;j++)if(Math.random()<.4)flip(j)}while(!v.some(Boolean));
-  const paint=()=>bs.forEach((b,j)=>b.classList.toggle('on',!!v[j]));
-  const bs=grid(n,n*n,j=>{flip(j);paint();if(!v.some(Boolean))win()});paint()}
- if(p.t==='slide'){z.innerHTML='<p>Ordena del 1 al 8, con el hueco al final.</p>';const v=[1,2,3,4,5,6,7,8,0];
-  const adj=(a,b)=>Math.abs(a%3-b%3)+Math.abs((a/3|0)-(b/3|0))===1,sw=j=>{const h=v.indexOf(0);if(adj(h,j)){v[h]=v[j];v[j]=0;return true}},done=()=>v.join()==='1,2,3,4,5,6,7,8,0';
-  let prev=-1;for(let m=0;m<p.n||done();){const j=Math.random()*9|0,h=v.indexOf(0);if(j!==prev&&sw(j)){prev=h;m++}}
-  const paint=()=>bs.forEach((b,j)=>{b.textContent=v[j]||'';b.style.visibility=v[j]?'':'hidden'});
-  const bs=grid(3,9,j=>{if(sw(j)){paint();if(done())win()}});paint()}
- if(p.t==='simon'){z.innerHTML=`<p>Mira la secuencia de ${p.n} luces y repítela.</p>`;const seq=[...Array(p.n)].map(()=>Math.random()*4|0);let pos=0,busy=true;
-  const flash=j=>{bs[j].classList.add('on');timers.push(setTimeout(()=>bs[j].classList.remove('on'),350))};
-  const play=()=>{timers.forEach(clearTimeout);timers=[];bs.forEach(b=>b.classList.remove('on'));busy=true;pos=0;seq.forEach((j,n)=>timers.push(setTimeout(()=>flash(j),600+n*600)));timers.push(setTimeout(()=>{busy=false;msg('Tu turno')},600+p.n*600))};
-  const bs=grid(2,4,j=>{if(busy)return;flash(j);if(seq[pos]!==j){busy=true;msg('Fallaste. Pulsa «Ver otra vez».')}else if(++pos===p.n)win()});
-  ['▲','●','■','★'].forEach((s,j)=>bs[j].textContent=s);
-  const b=document.createElement('button');b.textContent='Ver otra vez';b.onclick=play;z.append(b);play()}}
-function album(){$('trade').innerHTML=`<button ${spare()<3?'disabled':''} onclick="trade()">Canjear 3 repetidas por un cofre épico (tienes ${spare()})</button>`;$('grid').innerHTML=CARDS.map((k,i)=>`<div class="card" data-i="${i}">${cardSVG(i,!S.own[i],S.shiny?.[i])}${S.own[i]>1?'×'+S.own[i]:''}</div>`).join('')}
-$('grid').onclick=e=>{const d=e.target.closest('.card');if(!d||!S.own[d.dataset.i])return;
- show(`<div class="big reveal">${cardSVG(+d.dataset.i,false,S.shiny?.[d.dataset.i])}</div><div class="row"><button onclick="hide()">Cerrar</button></div>`)};
-$('open').onclick=()=>near&&puzzle(near);
-const tab=t=>{$('map').hidden=t!=='map';$('album').hidden=t!=='album';$('house').hidden=t!=='yo'&&t!=='casa';
- document.querySelectorAll('nav button').forEach(x=>x.className=x.dataset.t===t?'':'s');openStage(t==='yo'||t==='casa'?t:'');if(t==='map')setTimeout(resize)};
-document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>tab(x.dataset.t));
-initWorld();
-if(window.self!==window.top)$('gps').hidden=true;
-newDay();while(S.chests.length<4)spawn(S.chests.length?null:'c');save();stats();draw();album();intro();
+$('north').innerHTML=ICON.compass;$('north').onclick=()=>{if(W){W.yaw=0;W.zoom=105}};
+$('menubtn').onclick=()=>openScreen('menu');$('sclose').onclick=()=>$('screen').dataset.n==='menu'?closeScreen():openScreen('menu');
+$('hero').onclick=()=>openScreen('yo');$('radar').onclick=()=>openScreen('near');$('bagchip').onclick=()=>openScreen('bag');$('gps').onclick=startGPS;
+encInit();
+if(PREVIEW)origin={la:40,lo:-4,x:S.x,y:S.y};
+newDay();while(S.chests.length<4)spawn(S.chests.length?null:'c');tickWild();initWorld();checkMedals();save();draw();intro();
+setInterval(tick,1000);
 if(!PREVIEW)startGPS();
 </script></body></html>
