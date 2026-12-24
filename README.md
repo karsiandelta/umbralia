@@ -5,6 +5,7 @@ Juego de fantasía para andar por la calle: atrapa criaturas lanzando un orbe, g
 - `world.js`, `map.js`: mapa 3D (calles y edificios sacados de las teselas de OpenStreetMap y repintados).
 - `game.js`: partida, criaturas, santuarios, objetos, huevos y GPS.
 - `encounter.js`, `raid.js`, `menu.js`: captura, combates y pantallas.
+- `adventure.js`: evento del día, rastros, manadas, reto semanal, maestría, colecciones y primeros pasos.
 - `tasks.js`: encargos, sellos semanales y evoluciones.
 - `cards.js`, `creatures.js`: los 42 dibujos (36 criaturas y 6 formas despiertas) y enigmas.
 

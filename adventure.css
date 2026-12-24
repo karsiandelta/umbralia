@@ -1,0 +1,13 @@
+/* aventura */
+#quest{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:10px;right:10px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;pointer-events:none}
+#quest>*{pointer-events:auto}
+#guidechip{font-size:13px;line-height:1.25;background:#14112be0;border:1px solid #ffd34d;border-radius:16px;padding:6px 14px;max-width:340px;box-shadow:0 4px 12px #0007}#guidechip b{color:#ffd34d;margin-right:4px}
+#trailchip{display:flex;align-items:center;gap:8px;background:#14112be6;border:2px solid #4fbdff;border-radius:30px;padding:5px 8px 5px 14px;font-weight:700;font-size:14px}
+#trailchip[data-t=warm]{border-color:#ffb020}#trailchip[data-t=hot]{border-color:#ff5a6e;box-shadow:0 0 18px #ff5a6e99}
+#arrow{display:inline-block;font-size:22px;color:#ffd34d;line-height:1}#trailchip button{padding:5px 12px;border-radius:20px}
+.event{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#5a2fb0,#a0407a);border-radius:16px;padding:12px}.event>span{font-size:34px}.event small{display:block}
+.weekbar{height:14px;background:#0006;border-radius:8px;overflow:hidden;margin-bottom:8px}.weekbar u{display:block;height:100%;background:linear-gradient(90deg,#7dff9b,#ffd34d)}
+.set{background:#251f4acc;border-radius:16px;padding:10px 12px;margin-bottom:8px}.set.done{background:#1f5a45}.set div{display:flex;gap:4px;flex-wrap:wrap}.set img,.set i{width:48px;height:48px}.set i{display:grid;place-items:center;border:2px dashed #7c5cff66;border-radius:50%;font-style:normal;color:#7c5cff}.set img.dim{filter:brightness(0);opacity:.6}.set>small{display:block;opacity:.8}.set em{display:block;font-style:normal;color:#7dff9b}
+.starters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.starters button{display:flex;flex-direction:column;align-items:center;padding:8px 4px}.starters img{width:80px;height:80px}.starters b{font-size:13px;line-height:1.2}
+.bonus{font-size:13px;color:#7dffe8;margin:2px 0}
+#toasts{top:150px}

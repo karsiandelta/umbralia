@@ -15,12 +15,12 @@ const dist=c=>Math.hypot(c.x-S.x,c.y-S.y);
 const ORBS={q:{name:'Orbe de cuarzo',k:1},l:{name:'Orbe de luna',k:1.5},s:{name:'Orbe solar',k:2.2}};
 const ess=i=>S.go.ess[i]||0,cardLv=i=>S.go.lv[i]||1;
 const basePower=i=>({c:100,r:180,e:300,l:500})[CARDS[i][1]]+(i*37)%60;
-const power=(i,lv=cardLv(i),shiny=S.shiny?.[i])=>Math.round(basePower(i)*(1+.12*(lv-1))*(shiny?1.1:1));
+const power=(i,lv=cardLv(i),shiny=S.shiny?.[i])=>Math.round(basePower(i)*(1+.12*(lv-1))*(shiny?1.1:1)*(1+.05*(typeof mastery==='function'?mastery(i):0)));
 const lvCost=i=>({dust:100*cardLv(i),ess:Math.ceil(cardLv(i)/2)+1});
 const lvMax=()=>Math.min(20,level()+2);
 function powerUp(i){const c=lvCost(i);if(cardLv(i)>=lvMax()||S.go.dust<c.dust||ess(i)<c.ess)return false;S.go.dust-=c.dust;S.go.ess[i]-=c.ess;S.go.lv[i]=cardLv(i)+1;save();sfx('win');return true}
 function newDay(){if(S.day===day())return;S.streak=S.day===day(-1)?S.streak+1:1;S.day=day();S.today={walk:0,solved:0,claimed:0};
- spawn(S.streak>=3?'r':null);const g=S.go;g.orbs.q=Math.max(g.orbs.q+10,20);g.honey++;if(S.streak%7===0){g.orbs.s+=5;addEgg(2000)}setTimeout(()=>toast(`Regalo del día ${S.streak}: +10 orbes y 1 miel`),900);save()}
+ spawn(S.streak>=3?'r':null);const g=S.go;g.orbs.q=Math.max(Math.min(g.orbs.q+10,Math.max(150,g.orbs.q)),20);g.honey++;if(S.streak%7===0){g.orbs.s+=5;addEgg(2000)}setTimeout(()=>toast(`Regalo del día ${S.streak}: +10 orbes y 1 miel`),900);save()}
 function rarity(){S.n++;if(S.n%12==0)return'l';if(S.n%6==0)return'e';const r=Math.random();return r<.64?'c':r<.88?'r':r<.98?'e':'l'}
 function spawn(force){const r=force||rarity();let pool=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r&&!evolved(i));
  const fresh=pool.filter(i=>!S.own[i]&&!S.chests.some(c=>c.id===i));if(fresh.length)pool=fresh;
@@ -53,7 +53,7 @@ function visibleSpots(){if(!origin)return[];const cos=Math.cos(origin.la*Math.PI
  const list=[];for(let i=ci-2;i<=ci+2;i++)for(let j=cj-2;j<=cj+2;j++){if(chash(i,j,1)>.6)continue;
   const pla=(i+.15+.7*chash(i,j,2))*DLAT,plo=(j+.15+.7*chash(i,j,3))*dlon,type=chash(i,j,4)*5|0,k=i+':'+j;
   const s={key:k,type,name:SHRINE_NAMES[type][1]+' '+SHRINE_OF[chash(i,j,5)*SHRINE_OF.length|0],x:origin.x+(plo-origin.lo)*111320*cos,y:origin.y-(pla-origin.la)*110540};
-  if(chash(i,j,6)<.14&&chash(i,j,hour)<.6&&S.go.raids[k]!==hour){const pool=CARDS.map((c,n)=>n).filter(n=>!evolved(n)&&CARDS[n][1]===(chash(j,i,hour)<.25?'l':'e'));s.rift={card:pool[chash(i+hour,j,7)*pool.length|0],hour}}
+  if(chash(i,j,6)<.14&&chash(i,j,hour)<.6&&S.go.raids[k]!==hour){const pool=CARDS.map((c,n)=>n).filter(n=>!evolved(n)&&CARDS[n][1]===(chash(j,i,hour)<.45?'r':chash(j,i,hour)<.85?'e':'l'));s.rift={card:pool[chash(i+hour,j,7)*pool.length|0],hour}}
   list.push(s)}
  spotCache={key,list};return list}
 const SHRINE_WAIT=5*60e3;
@@ -67,7 +67,7 @@ function spinReward(s){const g=S.go,got={q:2+rnd(3)},r=Math.random;S.go.shr[s.ke
  for(const k in g.shr)if(Date.now()-g.shr[k]>30*864e5)delete g.shr[k];
  g.stats.spins++;advance('spin',1);taskEvent('spin',1);got.task=newTask();gain(got.first?60:20);checkMedals();save();return got}
 const hatchQueue=[];
-function walkItems(d){const g=S.go;g.orbWalk+=d;while(g.orbWalk>=80){g.orbWalk-=80;g.orbs.q++}
+function walkItems(d){const g=S.go;g.orbWalk+=d;while(g.orbWalk>=120){g.orbWalk-=120;if(g.orbs.q<150)g.orbs.q++}
  g.eggs.slice(0,2).forEach(e=>e.walked+=d);for(const e of g.eggs.slice(0,2))if(e.walked>=e.km){g.eggs.splice(g.eggs.indexOf(e),1);hatchQueue.push(e)}
  if(g.buddy!=null){g.buddyWalk+=d;if(g.buddyWalk>=250){g.buddyWalk-=250;g.ess[g.buddy]=ess(g.buddy)+1;toast(`${CARDS[g.buddy][0]} te trae 1 esencia`)}}}
 function hatch(e){const r=Math.random(),rar=e.km<=500?r<.6?'c':r<.95?'r':'e':e.km<=1000?r<.55?'r':r<.95?'e':'l':r<.7?'e':'l';

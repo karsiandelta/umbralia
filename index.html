@@ -3,7 +3,7 @@
 <title>Umbralia</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Juego de fantasía para andar por el mapa, atrapar criaturas, girar santuarios, abrir cofres con enigmas y cerrar grietas.">
-<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap"><link rel="stylesheet" href="ui.css"></head><body>
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="adventure.css"></head><body>
 <div id="view"><canvas id="cv"></canvas></div>
 <p id="nogl" hidden>Tu navegador no puede mostrar el mapa 3D.</p>
 <div id="hudtop"><button id="bagchip" class="chipbtn" aria-label="Mochila"><i class="dot"></i><span id="orbs">0</span></button><div id="hint"></div><button id="north" class="round" aria-label="Mirar al norte"></button></div>
@@ -16,7 +16,7 @@
 <section id="enc" hidden><canvas id="encv"></canvas><div id="encname"></div><button id="flee" class="round" aria-label="Huir">✕</button><p id="encmsg"></p><button id="honeybtn" class="enctool"></button><button id="orbbtn" class="enctool"></button></section>
 <section id="raid" hidden></section>
 <div id="toasts" aria-live="polite"></div><canvas id="fx"></canvas><div id="modal"><div id="box"></div></div>
-<script src="three.min.js"></script><script src="cards.js"></script><script src="creatures.js"></script><script src="map.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script><script src="game.js"></script><script src="tasks.js"></script><script src="encounter.js"></script><script src="raid.js"></script><script src="menu.js"></script>
+<script src="three.min.js"></script><script src="cards.js"></script><script src="creatures.js"></script><script src="map.js"></script><script src="world.js"></script><script src="avatar.js"></script><script src="home.js"></script><script src="extra.js"></script><script src="progress.js"></script><script src="game.js"></script><script src="tasks.js"></script><script src="encounter.js"></script><script src="raid.js"></script><script src="menu.js"></script><script src="adventure.js"></script>
 <script>
 $('north').innerHTML=ICON.compass;$('north').onclick=()=>{if(W){W.yaw=0;W.zoom=105}};
 $('menubtn').onclick=()=>openScreen('menu');$('sclose').onclick=()=>$('screen').dataset.n==='menu'?closeScreen():openScreen('menu');

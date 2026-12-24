@@ -5,7 +5,7 @@ function openEncounter(o){const el=$('enc');el.hidden=false;const cv=$('encv'),r
  EN_={...o,rar,cv,g:cv.getContext('2d'),orb:S.go.orbs.q?'q':S.go.orbs.l?'l':'s',state:'ready',t0:performance.now(),honey:false,parts:[],drag:null,shake:0,hop:0,nextHop:2500,msgT:0,throws:o.boss?10:null,seal:false};
  const e=EN_;S.go.seen[o.card]=1;
  $('encname').innerHTML=`${o.shiny?'✨ ':''}${CARDS[o.card][0]} <small style="color:${R[rar][1]}">${R[rar][0]} · ${EN[ELEM[o.card]][1]} ${EN[ELEM[o.card]][0]} · Poder ${power(o.card,1,o.shiny)}</small>${S.own[o.card]?'':'<em>¡Nueva!</em>'}`;
- encSize();encBar();say(o.boss?'La grieta se cierra. ¡Lanza y atrápalo!':S.go.orbs[EN_.orb]?'Arrastra el orbe hacia arriba para lanzarlo':'No te quedan orbes: gira santuarios o camina 80 m.');sfx(rar==='l'||rar==='e'?'boom':'tap');
+ encSize();encBar();say(o.boss?'La grieta se cierra. ¡Lanza y atrápalo!':S.go.orbs[EN_.orb]?'Arrastra el orbe hacia arriba para lanzarlo':'No te quedan orbes: gira santuarios o camina 120 m.');sfx(rar==='l'||rar==='e'?'boom':'tap');
  cancelAnimationFrame(encLoop.id);encLoop.id=requestAnimationFrame(encLoop)}
 function say(t){$('encmsg').textContent=t}
 function encSize(){if(!EN_)return;const cv=EN_.cv,k=Math.min(2,devicePixelRatio);cv.width=cv.clientWidth*k;cv.height=cv.clientHeight*k;EN_.g.setTransform(k,0,0,k,0,0);const W_=cv.clientWidth,H=cv.clientHeight;
@@ -60,22 +60,24 @@ function land(ms){const e=EN_,f=e.f,d=Math.hypot(f.tx-e.px,f.ty-e.py);
  if(d>e.size*.45){say(f.ty>e.py+e.size*.45?'Te has quedado corto':f.ty<e.py-e.size*.45?'¡Demasiado fuerte!':'¡Casi!');sparks(f.tx,f.ty,'#ffffff',8);sfx('fail');return again()}
  const ratio=ringRadius(e,ms-e.t0)/(e.size*.46),near=d<e.size*.25,[word,bonus]=near&&ratio<.45?['¡Excelente!',1.7]:near&&ratio<.72?['¡Genial!',1.4]:near?['¡Bien!',1.15]:['¡Tocado!',1];
  const p=catchChance(bonus,f.spin),step=Math.cbrt(p);let n=0;while(n<3&&Math.random()<step)n++;
- Object.assign(e,{state:'absorb',at:ms,hx:f.tx,hy:f.ty,shakes:Math.max(1,n),ok:n===3,bonus,spinThrow:f.spin,shake:.8,honey:false});if(n===3)e.shakes=3;
- if(bonus>1.3)taskEvent('great',1);say(word+(f.spin?' Lanzamiento con efecto':''));sparks(f.tx,f.ty,'#ffe08a');sfx('hit');navigator.vibrate?.(60);encBar()}
+ // captura crítica: un lanzamiento centrado a veces atrapa de golpe
+ e.critical=near&&!e.boss&&Math.random()<.04+Object.keys(S.own).length*.002;if(e.critical)n=3;
+ Object.assign(e,{state:'absorb',at:ms,hx:f.tx,hy:f.ty,shakes:Math.max(1,n),ok:n===3,bonus,spinThrow:f.spin,shake:.8,honey:false});if(n===3)e.shakes=e.critical?1:3;
+ if(bonus>1.3)taskEvent('great',1);say((e.critical?'¡Captura crítica! ':'')+word+(f.spin?' Lanzamiento con efecto':''));sparks(f.tx,f.ty,'#ffe08a');sfx('hit');navigator.vibrate?.(60);encBar()}
 function again(){const e=EN_;e.state='ready';if(e.boss){if(e.throws<=0){return endEncounter(`El ${CARDS[e.card][0]} se ha esfumado en la grieta.`)}}
  else if(!S.go.orbs[e.orb]){const k=['q','l','s'].find(k=>S.go.orbs[k]);if(k)e.orb=k;else return endEncounter('Te has quedado sin orbes. Gira santuarios o camina para conseguir más.')}encBar()}
 function escape(y){const e=EN_;sparks(e.hx,y,'#ff8ad8');sfx('fail');e.pop=performance.now();
- if(!e.boss&&Math.random()<FLEE[e.rar]){if(e.wild)removeWild(e.wild);return endEncounter(`${CARDS[e.card][0]} ha huido.`)}
+ if(!e.boss&&!e.special&&Math.random()<FLEE[e.rar]){if(e.wild)removeWild(e.wild);return endEncounter(`${CARDS[e.card][0]} ha huido.`)}
  say('¡Se ha escapado!');again()}
 function caught(y){const e=EN_;e.state='held';sparks(e.hx,y,'#ffd34d',50);sfx('win');
  if((e.rar==='e'||e.rar==='l')&&!e.seal&&!e.boss)return sealPuzzle();reward()}
 function sealPuzzle(){const e=EN_,p=S.own[e.card]?repeatPuzzle(e.rar):CARDS[e.card][4];
  show(`<h2 style="color:${R[e.rar][1]}">Sella el orbe</h2><p>Es muy poderosa. Resuelve el enigma para que no salga. Tienes 3 intentos.</p><div id="pz"></div><p class="msg" id="msg"></p><button class="s" id="letgo">Dejarla ir</button>`);
- const fail=()=>{hide();e.pop=performance.now();if(e.wild)removeWild(e.wild);endEncounter(`El sello se ha roto y ${CARDS[e.card][0]} se ha ido.`)};
+ const fail=()=>{hide();e.pop=performance.now();if(e.wild)removeWild(e.wild);if(e.special)endTrail();endEncounter(`El sello se ha roto y ${CARDS[e.card][0]} se ha ido.`)};
  $('letgo').onclick=fail;runPuzzle($('pz'),p,t=>$('msg').textContent=t,()=>{hide();e.seal=true;S.go.stats.solved++;advance('solve',1);reward()},n=>{if(n>=3){fail();return true}})}
 function reward(){const e=EN_,i=e.card,[es,dust]=GAIN[e.rar],xp=Math.round(XP[e.rar]*(e.bonus>1.3?1.5:1)+(e.spinThrow?10:0)),shiny=e.shiny;
- const res=addCreature(i,shiny,{ess:es,dust,xp});S.go.stats.caught++;advance('catch',1);onCatch(i,e.bonus,e.spinThrow);if(e.wild)removeWild(e.wild);checkMedals();save();draw();burst();closeEncounter();
- show(`<h2>${res.fresh?'¡Criatura nueva!':'¡Capturada!'}${shiny?' ✨':''}</h2><div class="big reveal">${cardSVG(i,false,S.shiny?.[i])}</div><p class="msg">+${xp+(res.fresh?100:0)} XP · +${es} esencias · +${dust} polvo</p><div class="row"><button onclick="hide()">Seguir</button></div>`)}
+ const extra=catchBonus(e),res=addCreature(i,shiny,{ess:es+extra.ess,dust:dust+extra.dust,xp:xp+extra.xp});if(e.special)endTrail();S.go.stats.caught++;advance('catch',1);onCatch(i,e.bonus,e.spinThrow);if(e.wild)removeWild(e.wild);checkMedals();save();draw();burst();closeEncounter();
+ show(`<h2>${res.fresh?'¡Criatura nueva!':'¡Capturada!'}${shiny?' ✨':''}</h2><div class="big reveal">${cardSVG(i,false,S.shiny?.[i])}</div><p class="msg">+${xp+extra.xp+(res.fresh?100:0)} XP · +${es+extra.ess} esencias · +${dust+extra.dust} polvo</p>${extra.lines.map(l=>`<p class="bonus">${l}</p>`).join('')}<div class="row"><button onclick="hide()">Seguir</button></div>`)}
 function endEncounter(text){closeEncounter();save();draw();show(`<h2>Oh…</h2><p>${text}</p><button onclick="hide()">Vale</button>`)}
 function closeEncounter(){cancelAnimationFrame(encLoop.id);EN_=null;$('enc').hidden=true}
 function encBar(){const e=EN_;if(!e)return;$('orbbtn').innerHTML=e.boss?`${orbIcon(e.orb)}<small>Grieta ×${e.throws}</small>`:`${orbIcon(e.orb)}<small>${ORBS[e.orb].name} ×${S.go.orbs[e.orb]}</small>`;
