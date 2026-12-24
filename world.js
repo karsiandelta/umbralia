@@ -25,10 +25,10 @@ function initWorld(){const cv=document.getElementById('cv');let r;
  const reach=mesh(new THREE.RingGeometry(23.5,25,48),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.5,side:THREE.DoubleSide}),0,.3,0,scene);reach.rotation.x=-Math.PI/2;
  const n=220,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=hash(i,1)*300-150;pos[i*3+1]=3+hash(i,2)*30;pos[i*3+2]=hash(i,3)*300-150}
  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));const flies=new THREE.Points(pg,new THREE.PointsMaterial({color:'#fff27a',size:1.3}));scene.add(flies);
- W={r,scene,cam,player,reach,flies,trees,tiles,ground,chests:new Map(),cell:'',yaw:0,moved:0,px:S.x,pz:S.y,streets:false};
+ W={r,scene,cam,player,reach,flies,trees,tiles,ground,chests:new Map(),cell:'',yaw:0,moved:0,px:S.x,pz:S.y,last:0,streets:false};
  let down=null;cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,last:e.clientX,drag:false};cv.setPointerCapture(e.pointerId)};
  cv.onpointermove=e=>{if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)down.drag=true;if(down.drag)W.yaw-=(e.clientX-down.last)*.008;down.last=e.clientX};
- cv.onpointerup=e=>{if(!down)return;const tap=!down.drag;down=null;if(!tap||gpsOn)return;const b=cv.getBoundingClientRect(),ray=new THREE.Raycaster();
+ cv.onpointerup=e=>{if(!down)return;const tap=!down.drag;down=null;if(!tap||!PREVIEW)return;const b=cv.getBoundingClientRect(),ray=new THREE.Raycaster();
   ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const p=ray.intersectObject(ground)[0];if(p)target={x:p.point.x,y:p.point.z}};
  addEventListener('resize',resize);resize();syncWorld();r.setAnimationLoop(frame)}
 function resize(){if(!W)return;const v=document.getElementById('view');if(!v.clientWidth)return;W.r.setSize(v.clientWidth,v.clientHeight,false);W.cam.aspect=v.clientWidth/v.clientHeight;W.cam.updateProjectionMatrix()}
@@ -48,9 +48,10 @@ function updateTiles(){const G=W.geo;if(!G)return;const cx=Math.floor(G.fx+(S.x-
   G.loader.load(`https://tile.openstreetmap.org/${G.Z}/${tx}/${ty}.png`,t=>{if(!G.cache.has(k))return t.dispose();t.anisotropy=W.r.capabilities.getMaxAnisotropy();
    const m=mesh(new THREE.PlaneGeometry(G.size,G.size),new THREE.MeshBasicMaterial({map:t,color:'#b9c8ff'}),G.o.x+(tx+.5-G.fx)*G.size,0,G.o.y+(ty+.5-G.fy)*G.size,W.tiles);
    m.rotation.x=-Math.PI/2;G.cache.set(k,m);if(!W.streets){W.streets=true;document.getElementById('osm').hidden=false;syncWorld()}},undefined,()=>G.cache.delete(k))}}
-function frame(ms){if(document.getElementById('map').hidden)return;const t=ms/1000,p=W.player,dx=S.x-W.px,dz=S.y-W.pz,step=Math.hypot(dx,dz);
- if(step>.05){p.rotation.y=Math.atan2(dx,dz);W.moved=t}const walking=t-W.moved<.3;W.px=S.x;W.pz=S.y;
- p.position.set(S.x,walking?Math.abs(Math.sin(t*9))*.9:Math.sin(t*2)*.25,S.y);p.legs.forEach((l,i)=>l.rotation.x=walking?Math.sin(t*9+i*Math.PI)*.6:0);
- W.reach.position.set(S.x,.3,S.y);W.reach.scale.setScalar(1+Math.sin(t*3)*.03);W.flies.position.set(S.x,Math.sin(t)*2,S.y);W.flies.rotation.y=t*.03;
+function frame(ms){if(document.getElementById('map').hidden)return;const t=ms/1000,p=W.player,dt=Math.min(.1,t-W.last);W.last=t;
+ let dx=S.x-W.px,dz=S.y-W.pz;const gap=Math.hypot(dx,dz),k=gap>80?1:Math.min(1,dt*Math.max(2.5,gap/6)/(gap||1)),step=gap*k,X=W.px+dx*k,Z=W.pz+dz*k;
+ if(step>.05){p.rotation.y=Math.atan2(dx,dz);W.moved=t}const walking=t-W.moved<.3;W.px=X;W.pz=Z;
+ p.position.set(X,walking?Math.abs(Math.sin(t*9))*.9:Math.sin(t*2)*.25,Z);p.legs.forEach((l,i)=>l.rotation.x=walking?Math.sin(t*9+i*Math.PI)*.6:0);
+ W.reach.position.set(X,.3,Z);W.reach.scale.setScalar(1+Math.sin(t*3)*.03);W.flies.position.set(X,Math.sin(t)*2,Z);W.flies.rotation.y=t*.03;
  for(const[c,o]of W.chests){const close=dist(c)<=25;o.scale.setScalar(Math.min(1,o.scale.x+.05));o.gem.rotation.y=t*2;o.gem.position.y=9+Math.sin(t*3+c.x)*1.2;o.body.position.y=close?Math.abs(Math.sin(t*7))*1.5:0;o.ring.scale.setScalar(1+(t%1.5)/3);o.beam.material.opacity=.22+Math.sin(t*2+c.y)*.08}
- const d=95;W.cam.position.set(S.x+Math.sin(W.yaw)*d,72,S.y+Math.cos(W.yaw)*d);W.cam.lookAt(S.x,4,S.y-0);W.r.render(W.scene,W.cam)}
+ const d=95;W.cam.position.set(X+Math.sin(W.yaw)*d,72,Z+Math.cos(W.yaw)*d);W.cam.lookAt(X,4,Z);W.r.render(W.scene,W.cam)}

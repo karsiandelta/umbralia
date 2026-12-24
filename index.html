@@ -45,17 +45,20 @@ function stats(){$('stats').innerHTML=`<span class="pill">🃏 ${Object.keys(S.o
 const dist=c=>Math.hypot(c.x-S.x,c.y-S.y);let near=null,target=null;
 function draw(){const before=near;near=null;let best=null;for(const c of S.chests){const d=dist(c);if(!best||d<dist(best))best=c;if(d<=25)near=c}
  if(near&&near!==before&&gpsOn)navigator.vibrate?.(200);
- $('open').disabled=!near;$('hint').textContent=near?'¡Hay un cofre a tu alcance!':(best?`Cofre más cercano: ${Math.round(dist(best))} m. `:'')+(gpsOn?'Camina hacia él.':'Toca el suelo para andar. Arrastra para girar.');syncWorld()}
+ $('open').disabled=!near;$('hint').textContent=near?'¡Hay un cofre a tu alcance!':(best?`Cofre más cercano: ${Math.round(dist(best))} m. `:'')+(PREVIEW?'Vista previa: toca el suelo para andar.':gpsOn?'Camina y tu personaje andará contigo.':'Buscando tu posición GPS…');syncWorld()}
 function move(x,y){const d=Math.hypot(x-S.x,y-S.y);S.x=x;S.y=y;S.today.walk+=d;S.walk+=d;onWalk(d);save();stats();draw()}
 let gpsOn=false,origin=null,last=null;
 setInterval(()=>{if(!target||gpsOn)return;const dx=target.x-S.x,dy=target.y-S.y,d=Math.hypot(dx,dy);if(d<4){move(target.x,target.y);target=null}else move(S.x+dx/d*4,S.y+dy/d*4)},60);
-$('gps').onclick=()=>{const no=()=>{$('hint').textContent='Aquí no se puede usar el GPS. Sigue en modo de prueba.'};if(!navigator.geolocation)return no();
+let watch=null;const PREVIEW=window.self!==window.top;
+function startGPS(){const no=()=>{$('hint').textContent='Aquí no se puede usar el GPS. Sigue en modo de prueba.'};if(!navigator.geolocation)return no();
  navigator.wakeLock?.request('screen').catch(()=>{});
- navigator.geolocation.watchPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>40){$('hint').textContent='Señal GPS débil, esperando…';return}gpsOn=true;target=null;$('gps').textContent='GPS activado';
-  if(!origin){origin={la,lo,x:S.x,y:S.y};last={x:S.x,y:S.y};streets(origin)}
+ if(watch!==null)navigator.geolocation.clearWatch(watch);$('gps').hidden=true;
+ watch=navigator.geolocation.watchPosition(p=>{const{latitude:la,longitude:lo,accuracy:ac}=p.coords;if(ac>50){$('hint').textContent='Señal GPS débil, esperando…';return}gpsOn=true;target=null;$('gps').hidden=true;
+  if(!origin){origin={la,lo,x:S.x,y:S.y};last={x:S.x,y:S.y,t:p.timestamp};streets(origin)}
   const x=origin.x+(lo-origin.lo)*111320*Math.cos(la*Math.PI/180),y=origin.y-(la-origin.la)*110540,d=Math.hypot(x-last.x,y-last.y);
-  if(d<3)return;const now=p.timestamp,fast=d/Math.max(1,(now-(last.t||now-d))/1000)>4;last={x,y,t:now};
-  if(d>100||fast){S.x=x;S.y=y;save();draw();if(fast)$('hint').textContent='Vas muy deprisa: así no suma distancia.'}else move(x,y)},er=>{$('hint').textContent=er.code===1?'Has denegado la ubicación. Actívala en los ajustes del navegador.':'Buscando señal GPS… sal a un sitio abierto.'},{enableHighAccuracy:true})};
+  if(d<Math.max(3,Math.min(12,ac*.4)))return;const now=p.timestamp,fast=d/Math.max(1,(now-last.t)/1000)>4;last={x,y,t:now};
+  if(d>100||fast){S.x=x;S.y=y;save();draw();if(fast)$('hint').textContent='Vas muy deprisa: así no suma distancia.'}else move(x,y)},er=>{if(er.code===1){$('gps').hidden=false;$('gps').textContent='Activar GPS'}$('hint').textContent=er.code===1?'Has denegado la ubicación. Actívala en los ajustes del navegador.':'Buscando señal GPS… sal a un sitio abierto.'},{enableHighAccuracy:true,maximumAge:1000})}
+$('gps').onclick=startGPS;
 function chime(){try{const a=chime.a||(chime.a=new AudioContext());[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+i*.11;o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(v).connect(a.destination);o.start(t);o.stop(t+.36)})}catch(e){}}
 function show(h){$('box').innerHTML=h;$('modal').style.display='flex'}
 let timers=[];function hide(){timers.forEach(clearTimeout);timers=[];$('modal').style.display='none'}
@@ -98,4 +101,5 @@ document.querySelectorAll('nav button').forEach(x=>x.onclick=()=>tab(x.dataset.t
 initWorld();
 if(window.self!==window.top)$('gps').hidden=true;
 newDay();while(S.chests.length<4)spawn(S.chests.length?null:'c');save();stats();draw();album();intro();
+if(!PREVIEW)startGPS();
 </script></body></html>
