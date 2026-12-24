@@ -30,7 +30,7 @@ function buildStage(){if(!initStage())return;H.root.clear();H.hero=wizard(av());
   for(let n=0;n<8;n++){const x=-4.8+(n%4)*3.2,y=10.6-(n/4|0)*4.8;mesh(new THREE.PlaneGeometry(2.8,4.2),owned[n]!==undefined?new THREE.MeshBasicMaterial({map:cardTexture(owned[n])}):mat('#1d1840'),x,y,-8.1,R_)}
   const cards=Object.keys(S.own).length;for(const[n,need]of ITEMS)if(cards>=need&&!(S.off||{})[n])R_.add(furniture(n));H.hero.position.set(0,0,2)}}
 function panel(){const p=document.getElementById('panel'),a=av();
- if(view==='yo'){const prev=window.self!==window.top;p.innerHTML=`<label class="file">📷 Usar mi foto<input type="file" id="photo" accept="image/*"></label><p class="msg" id="avmsg">${prev?'En esta vista previa la foto no funciona: hazlo en la versión de GitHub.':'Foto de frente, con buena luz. No sale de tu móvil.'}</p>
+ if(view==='yo'){const prev=window.self!==window.top;p.innerHTML=`<label class="file">${ICON.camera} Usar mi foto<input type="file" id="photo" accept="image/*"></label><p class="msg" id="avmsg">${prev?'En esta vista previa la foto no funciona: hazlo en la versión de GitHub.':'Foto de frente, con buena luz. No sale de tu móvil.'}</p>
   <div class="opts"><label>Peinado<select id="style">${['corto','largo','moño','rapado'].map(s=>`<option ${a.style===s?'selected':''}>${s}</option>`).join('')}</select></label>
   <label>Pelo<input type="color" id="hair" value="${a.hair}"></label><label>Piel<input type="color" id="skin" value="${a.skin}"></label><label>Túnica<input type="color" id="robe" value="${a.robe}"></label>
   <label>Gorro<input type="checkbox" id="hat" ${a.hat?'checked':''}></label><label>Gafas<input type="checkbox" id="glasses" ${a.glasses?'checked':''}></label></div>
@@ -42,6 +42,6 @@ function panel(){const p=document.getElementById('panel'),a=av();
   document.getElementById('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=document.getElementById('avmsg');m.textContent='Creando tu personaje… (la primera vez tarda más)';
    try{set(await faceFromFile(f));panel();document.getElementById('avmsg').textContent='¡Listo! Arrastra para girarlo y ajusta pelo y ropa.'}
    catch(err){m.textContent=err.message==='sin cara'?'No encuentro una cara. Prueba con otra foto de frente.':'No se ha podido crear el personaje. Revisa la conexión y vuelve a intentarlo.'}}}
- else{const n=Object.keys(S.own).length;p.innerHTML='<p>Tu vitrina enseña tus 8 mejores cartas. Consigue más para desbloquear muebles.</p><div class="row">'+ITEMS.map(([name,need])=>`<button class="${(S.off||{})[name]?'s':''}" ${n<need?'disabled':''} data-i="${name}">${name}${n<need?' 🔒'+need:''}</button>`).join('')+'</div>';
+ else{const n=Object.keys(S.own).length;p.innerHTML='<p>Tu vitrina enseña tus 8 mejores cartas. Consigue más para desbloquear muebles.</p><div class="row">'+ITEMS.map(([name,need])=>`<button class="${(S.off||{})[name]?'s':''}" ${n<need?'disabled':''} data-i="${name}">${name}${n<need?' '+ico('lock')+' '+need:''}</button>`).join('')+'</div>';
   p.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.off=S.off||{};S.off[b.dataset.i]=!S.off[b.dataset.i];save();buildStage();panel()})}}
 function openStage(v){view=v;if(!v)return;if(H)H.yaw=0;buildStage();panel()}

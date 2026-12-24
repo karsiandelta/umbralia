@@ -1,9 +1,9 @@
 // Encargos de santuario, sellos de la semana y evoluciones.
 const TASKS=[
  {k:'catch',n:3,t:'Captura 3 criaturas',r:{q:10}},
- {k:'catchB',n:2,t:'Captura 2 criaturas de Bosque 🌿',r:{dust:400}},
- {k:'catchF',n:2,t:'Captura 2 criaturas de Brasa 🔥',r:{dust:400}},
- {k:'catchM',n:2,t:'Captura 2 criaturas de Marea 💧',r:{dust:400}},
+ {k:'catchB',n:2,t:'Captura 2 criaturas de Bosque',r:{dust:400}},
+ {k:'catchF',n:2,t:'Captura 2 criaturas de Brasa',r:{dust:400}},
+ {k:'catchM',n:2,t:'Captura 2 criaturas de Marea',r:{dust:400}},
  {k:'great',n:3,t:'Haz 3 lanzamientos ¡Genial! o mejores',r:{meet:'r'}},
  {k:'curve',n:1,t:'Atrapa una criatura con un lanzamiento con efecto',r:{meet:'r'}},
  {k:'walk',n:400,t:'Camina 400 m',r:{egg:1000}},

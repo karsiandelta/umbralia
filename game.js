@@ -106,10 +106,10 @@ function runPuzzle(z,p,say,win,miss){let fails=0;const wrong=()=>{fails++;if(mis
   ['▲','●','■','★'].forEach((s,j)=>bs[j].textContent=s);
   const b=document.createElement('button');b.textContent='Ver otra vez';b.onclick=play;z.append(b);play()}}
 function puzzle(c){const i=c.id,k=CARDS[i],p=S.own[i]?c.p||(c.p=repeatPuzzle(k[1])):k[4];
- show(`<h2 style="color:${R[k[1]][1]}">Cofre ${R[k[1]][0].toLowerCase()}</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Dejarlo para luego</button>`);
+ show(`<h2 style="color:${R[k[1]][1]}">Cofre · carta ${R[k[1]][0].toLowerCase()}</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Dejarlo para luego</button>`);
  runPuzzle($('pz'),p,t=>$('msg').textContent=t,fails=>{sfx('win');S.own[i]=(S.own[i]||0)+1;S.go.seen[i]=1;S.go.ess[i]=ess(i)+3;S.go.orbs.q+=5;S.go.dust+=100;
   S.chests.splice(S.chests.indexOf(c),1);spawn();const got=onWin(i,fails);checkMedals();save();draw();burst();
-  show(`<h2>${got.shiny?'✨ ¡Carta brillante! ✨':'¡Carta conseguida!'}</h2><div class="big reveal">${cardSVG(i,false,got.shiny)}</div><p class="msg">+${got.xp} XP · +5 orbes · +100 polvo${got.perfect?' · ¡A la primera!':''}</p><div class="row"><button onclick="hide()">Guardar</button></div>`)})}
+  show(`<h2>${got.shiny?'¡Carta brillante!':'¡Carta conseguida!'}</h2><div class="big reveal">${cardSVG(i,false,got.shiny)}</div><p class="msg">+${got.xp} XP · +5 orbes · +100 polvo${got.perfect?' · ¡A la primera!':''}</p><div class="row"><button onclick="hide()">Guardar</button></div>`)})}
 // ---------- Andar, tocar y GPS ----------
 let gpsOn=false,last=null,target=null,lastFast=0,fastRun=0,watch=null,note='';
 const PREVIEW=window.self!==window.top;
@@ -142,7 +142,7 @@ function hud(){const l=level(),a=floorXP(l),b=floorXP(l+1),pct=Math.min(1,Math.m
  $('orbs').textContent=S.go.orbs.q+S.go.orbs.l+S.go.orbs.s;$('relicbar').style.width=(S.relic||0)/RELIC*100+'%';
  const near=S.go.wild.filter(w=>dist(w)<=REACH).length+S.chests.filter(c=>dist(c)<=REACH).length;if(near>nearBefore&&gpsOn)navigator.vibrate?.(150);nearBefore=near;
  const inc=S.go.incenseUntil-Date.now();
- $('hint').textContent=note||(tooFast()?'Vas muy deprisa: el juego se pausa.':!gpsOn&&!PREVIEW?'Buscando tu posición GPS…':inc>0?`Incienso: ${Math.ceil(inc/60000)} min`:`Hoy abundan las criaturas de ${EN[featured()][0]} ${EN[featured()][1]}`);
+ $('hint').innerHTML=note||(tooFast()?'Vas muy deprisa: el juego se pausa.':!gpsOn&&!PREVIEW?'Buscando tu posición GPS…':inc>0?`Incienso: ${Math.ceil(inc/60000)} min`:`Hoy abundan las criaturas de ${EN[featured()][0]} ${EN[featured()][1]}`);
  const list=S.go.wild.slice().sort((a,b)=>dist(a)-dist(b)).slice(0,3),key=list.map(w=>w.uid+':'+Math.round(dist(w)/10)).join();
  if($('radar').dataset.k!==key){$('radar').dataset.k=key;$('radar').innerHTML='<small>Cerca</small>'+list.map(w=>`<span><img src="${creatureImg(w.id,w.shiny).src}" alt="${CARDS[w.id][0]}"><i>${Math.round(dist(w)/10)*10} m</i></span>`).join('')}}
 // Que la pantalla siga encendida al volver al juego

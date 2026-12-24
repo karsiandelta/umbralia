@@ -32,6 +32,15 @@ const ICON={
  map:icoSVG(ip('M5 11l12-5 14 5 12-5v31l-12 5-14-5-12 5z','#9be0a0')+il('M17 7v30M31 12v30','#4f9a68',2.4)+il('M9 30q10-12 18-4t12-10','#fff2a0',3)),
  chest:icoSVG(ip('M7 20q0-12 17-12t17 12v4H7z','#b98aff')+ip('M7 23h34v18H7z','#a86a3a')+il('M14 10v30M34 10v30','#ffcf4a',3.4)+ip('M19 19h10v12H19z','#ffcf4a',2)),
  swords:icoSVG(ip('M7 7l9 1 22 24-6 6L9 16zM41 7l-9 1-22 24 6 6 23-22z','#e4ecff',2)+il('M8 34l8 8M40 34l-8 8M11 39l-5 5M37 39l5 5','#ffcf4a',4.500)),
+ paw:icoSVG(ic(12,20,5.500,'#ff9ac0')+ic(21,11,5.500,'#ff9ac0')+ic(32,12,5.500,'#ff9ac0')+ic(39,23,5.500,'#ff9ac0')+ip('M25 22q14 6 13 17q-2 7-13 2q-11 5-13-2q-1-11 13-17z','#ff9ac0')),
+ orb:icoSVG(ic(24,24,18,'#6fd8ff')+ic(18,17,6,'#e8fbff',0)+il('M12 30q10 10 24 0','#1c5a9a',3)),
+ sun:icoSVG(il('M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4','#ffcf4a',4)+ic(24,24,11,'#ffe27a')),
+ adventure:icoSVG(ip('M5 11l12-5 14 5 12-5v31l-12 5-14-5-12 5z','#ffe6a8')+il('M17 7v30M31 12v30','#c99a52',2)+il('M10 33q4-12 13-10t11-9','#e0455a',3)+il('M33 8l8 8M41 8l-8 8','#e0455a',4)),
+ sets:icoSVG(ip('M12 6h24v12a12 12 0 0 1-24 0z','#ffd34d')+il('M12 10H5q0 12 10 12M36 10h7q0 12-10 12','#ffcf4a',4)+ip('M20 29h8v8h-8zM14 37h20v6H14z','#c9861a',2)),
+ timer:icoSVG(ic(24,27,17,'#fdf3da')+il('M24 27V17M24 27l7 4M19 4h10M24 4v6','#4a2fc0',4)),
+ shrine:icoSVG(ip('M9 40h30v5H9zM13 17h5v23h-5zM30 17h5v23h-5z','#c9c4e8',2)+ip('M7 11h34v7H7z','#8a7ab8',2)+ip('M24 21l6 8-6 8-6-8z','#5ff2ff',1.8)),
  sword:icoSVG(ip('M40 5l-3 12-18 18-7-7L30 10z','#e4ecff')+il('M9 25l15 15M14 34l-8 9','#ffcf4a',5))};
 ICON.close=icoSVG(il('M13 13l22 22M35 13L13 35','currentColor',6.5),'ico x-ico');
 const ico=(n,extra='')=>ICON[n].replace('class="ico"',`class="ico ${extra}"`);
+// Los elementos se muestran con su icono.
+for(const k in EN)EN[k][1]=ico(EN[k][1],'el');

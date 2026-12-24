@@ -4,24 +4,23 @@ const CATCH={c:.62,r:.45,e:.3,l:.2},FLEE={c:.06,r:.09,e:.12,l:.14},GAIN={c:[3,10
 function openEncounter(o){const el=$('enc');el.hidden=false;const cv=$('encv'),rar=CARDS[o.card][1];
  EN_={...o,rar,cv,g:cv.getContext('2d'),orb:S.go.orbs.q?'q':S.go.orbs.l?'l':'s',state:'ready',t0:performance.now(),honey:false,parts:[],drag:null,shake:0,hop:0,nextHop:2500,msgT:0,throws:o.boss?10:null,seal:false};
  const e=EN_;S.go.seen[o.card]=1;
- $('encname').innerHTML=`${o.shiny?'✨ ':''}${CARDS[o.card][0]} <small style="color:${R[rar][1]}">${R[rar][0]} · ${EN[ELEM[o.card]][1]} ${EN[ELEM[o.card]][0]} · Poder ${power(o.card,1,o.shiny)}</small>${S.own[o.card]?'':'<em>¡Nueva!</em>'}`;
+ $('encname').innerHTML=`${o.shiny?ico('spark')+' ':''}${CARDS[o.card][0]} <small style="color:${R[rar][1]}">${R[rar][0]} · ${EN[ELEM[o.card]][1]} ${EN[ELEM[o.card]][0]} · Poder ${power(o.card,1,o.shiny)}</small>${S.own[o.card]?'':'<em>¡Nueva!</em>'}`;
  encSize();encBar();say(o.boss?'La grieta se cierra. ¡Lanza y atrápalo!':S.go.orbs[EN_.orb]?'Arrastra el orbe hacia arriba para lanzarlo':'No te quedan orbes: gira santuarios o camina 120 m.');sfx(rar==='l'||rar==='e'?'boom':'tap');
  cancelAnimationFrame(encLoop.id);encLoop.id=requestAnimationFrame(encLoop)}
 function say(t){$('encmsg').textContent=t}
 function encSize(){if(!EN_)return;const cv=EN_.cv,k=Math.min(2,devicePixelRatio);cv.width=cv.clientWidth*k;cv.height=cv.clientHeight*k;EN_.g.setTransform(k,0,0,k,0,0);const W_=cv.clientWidth,H=cv.clientHeight;
  Object.assign(EN_,{W:W_,H,size:Math.min(W_*.56,H*.3),cx:W_/2,cy:H*.42,sx:W_/2,sy:H-120});EN_.bg=backdrop(W_,H,k)}
 addEventListener('resize',encSize);
-function backdrop(w,h,k){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.scale(k,k);const[a,b]=skyColors(),el=ELEM[EN_.card];
- const gr=g.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.fillStyle=isNight()?'#fff':'#fffaa8';g.shadowColor=g.fillStyle;g.shadowBlur=30;g.beginPath();g.arc(w*.8,h*.17,isNight()?22:30,0,7);g.fill();g.shadowBlur=0;
- if(isNight())for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${hash(i,9)})`;g.fillRect(hash(i,1)*w,hash(i,2)*h*.4,2,2)}
- const hills={B:['#4f9f7a','#3f8f62','#62bd73','#3f9a5c'],F:['#9a5a6a','#a8563f','#d99456','#b4683c'],M:['#4a7fb0','#3a6fa8','#59c2c4','#2f8fb0']}[el];
- const hill=(y,amp,col,seed)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+20;x+=20)g.lineTo(x,h*y-Math.sin(x/w*5+seed)*amp-hash(seed,x)*8);g.lineTo(w,h);g.fill()};
- hill(.46,h*.05,hills[0],1);hill(.5,h*.03,hills[1],4);hill(.53,h*.01,hills[2],2);
- // detalles del lugar según el elemento
- for(let i=0;i<14;i++){const x=hash(i,3)*w,y=h*.56+hash(i,4)*h*.34;if(Math.abs(x-w/2)<w*.3&&y<h*.66)continue;const s=5+(y/h-.5)*30;g.fillStyle=hills[3];
-  if(el==='B'){g.beginPath();g.moveTo(x-s,y);g.lineTo(x,y-s*2.4);g.lineTo(x+s,y);g.fill()}else if(el==='F'){g.beginPath();g.ellipse(x,y,s*1.3,s*.7,0,Math.PI,0);g.fill()}else{g.strokeStyle='#d8fbff88';g.lineWidth=2;g.beginPath();g.arc(x,y,s*1.4,Math.PI*1.15,Math.PI*1.85);g.stroke()}}
- g.fillStyle='#ffffff30';g.beginPath();g.ellipse(w/2,h*.42+EN_.size*.5,EN_.size*.75,EN_.size*.17,0,0,7);g.fill();g.strokeStyle='#ffffff66';g.lineWidth=3;g.stroke();return c}
+// Fondo del encuentro: el mismo escenario propio que sale en su carta, a pantalla completa.
+function backdrop(w,h,k){const c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.scale(k,k);
+ const[top,,floor]=sceneOf(EN_.card),S_=Math.max(w,h*.62),feet=h*.42+EN_.size*.5,x=(w-S_)/2,y=feet-S_*.86;
+ const base=()=>{g.fillStyle=top;g.fillRect(0,0,w,h);g.fillStyle=floor;g.fillRect(0,feet,w,h-feet)};base();
+ const fade=(y0,y1,col)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,col);gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,Math.min(y0,y1),w,Math.abs(y1-y0))};
+ const spot=()=>{g.fillStyle='#ffffff2e';g.beginPath();g.ellipse(w/2,feet,EN_.size*.75,EN_.size*.17,0,0,7);g.fill();g.strokeStyle='#ffffff77';g.lineWidth=2.5;g.stroke();
+  const v=g.createLinearGradient(0,h*.66,0,h);v.addColorStop(0,'#0a042000');v.addColorStop(1,'#0a0420b0');g.fillStyle=v;g.fillRect(0,h*.66,w,h*.34)};
+ const img=new Image();img.onload=()=>{base();g.drawImage(img,x,y,S_,S_);if(y>0)fade(y,y+S_*.12,top);if(y+S_<h)fade(y+S_,y+S_*.9,floor);spot()};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(S_*k)}" height="${Math.round(S_*k)}" viewBox="0 0 200 200">${sceneArt(EN_.card)}</svg>`);
+ spot();return c}
 function drawOrb(g,x,y,r,type,rot){g.save();g.translate(x,y);g.rotate(rot);const col={q:['#e9fbff','#4fd8ff','#155e9e'],l:['#f6ecff','#b98aff','#44208f'],s:['#fff8d8','#ffc53d','#b4540a']}[type];
  const gr=g.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);gr.addColorStop(0,col[0]);gr.addColorStop(.45,col[1]);gr.addColorStop(1,col[2]);g.shadowColor=col[1];g.shadowBlur=r*.8;g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.shadowBlur=0;
  g.strokeStyle='#ffffffcc';g.lineWidth=r*.09;g.fillStyle='#ffffffdd';
@@ -77,7 +76,7 @@ function sealPuzzle(){const e=EN_,p=S.own[e.card]?repeatPuzzle(e.rar):CARDS[e.ca
  $('letgo').onclick=fail;runPuzzle($('pz'),p,t=>$('msg').textContent=t,()=>{hide();e.seal=true;S.go.stats.solved++;advance('solve',1);reward()},n=>{if(n>=3){fail();return true}})}
 function reward(){const e=EN_,i=e.card,[es,dust]=GAIN[e.rar],xp=Math.round(XP[e.rar]*(e.bonus>1.3?1.5:1)+(e.spinThrow?10:0)),shiny=e.shiny;
  const extra=catchBonus(e),res=addCreature(i,shiny,{ess:es+extra.ess,dust:dust+extra.dust,xp:xp+extra.xp});if(e.special)endTrail();S.go.stats.caught++;advance('catch',1);onCatch(i,e.bonus,e.spinThrow);if(e.wild)removeWild(e.wild);checkMedals();save();draw();burst();closeEncounter();
- show(`<h2>${res.fresh?'¡Criatura nueva!':'¡Capturada!'}${shiny?' ✨':''}</h2><div class="big reveal">${cardSVG(i,false,S.shiny?.[i])}</div><p class="msg">+${xp+extra.xp+(res.fresh?100:0)} XP · +${es+extra.ess} esencias · +${dust+extra.dust} polvo</p>${extra.lines.map(l=>`<p class="bonus">${l}</p>`).join('')}<div class="row"><button onclick="hide()">Seguir</button></div>`)}
+ show(`<h2>${res.fresh?'¡Criatura nueva!':'¡Capturada!'}${shiny?' '+ico('spark'):''}</h2><div class="big reveal">${cardSVG(i,false,S.shiny?.[i])}</div><p class="msg">+${xp+extra.xp+(res.fresh?100:0)} XP · +${es+extra.ess} esencias · +${dust+extra.dust} polvo</p>${extra.lines.map(l=>`<p class="bonus">${l}</p>`).join('')}<div class="row"><button onclick="hide()">Seguir</button></div>`)}
 function endEncounter(text){closeEncounter();save();draw();show(`<h2>Oh…</h2><p>${text}</p><button onclick="hide()">Vale</button>`)}
 function closeEncounter(){cancelAnimationFrame(encLoop.id);EN_=null;$('enc').hidden=true}
 function encBar(){const e=EN_;if(!e)return;$('orbbtn').innerHTML=e.boss?`${orbIcon(e.orb)}<small>Grieta ×${e.throws}</small>`:`${orbIcon(e.orb)}<small>${ORBS[e.orb].name} ×${S.go.orbs[e.orb]}</small>`;

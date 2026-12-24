@@ -5,7 +5,7 @@ function openRaid(spot){const boss=spot.rift.card,rar=CARDS[boss][1],mine=Object
  if(!mine.length){return show('<h2>Grieta</h2><p>Necesitas al menos una criatura para entrar. ¡Captura alguna primero!</p><button onclick="hide()">Vale</button>')}
  RD={spot,boss,rar,team:mine.slice(0,3),mine};$('raid').hidden=false;lobby()}
 function lobby(){const{boss,rar,team,mine,spot}=RD,left=60-new Date().getMinutes(),el=EN[ELEM[boss]],good=Object.keys(BEATS).find(k=>BEATS[k]===ELEM[boss]);
- $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">✕</button><b>Grieta ${'★'.repeat({r:1,e:2,l:3}[rar])} en ${spot.name}</b><span>Se cierra en ${left} min</span></div>
+ $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">${ICON.close}</button><b>Grieta ${'★'.repeat({r:1,e:2,l:3}[rar])} en ${spot.name}</b><span>Se cierra en ${left} min</span></div>
  <img class="rboss" src="${creatureImg(boss).src}" alt=""><h2 style="color:${R[rar][1]}">${CARDS[boss][0]}</h2><p>${el[1]} ${el[0]} · le hace daño extra: <b>${EN[good][1]} ${EN[good][0]}</b></p>
  <p>Tu equipo (toca para cambiar, máximo 3)</p><div class="team">${mine.slice(0,30).map(i=>`<button data-i="${i}" class="${team.includes(i)?'on':''}"><img src="${creatureImg(i).src}" alt="${CARDS[i][0]}"><small>${EN[ELEM[i]][1]} ${power(i)}</small></button>`).join('')}</div>
  <button id="rgo" class="bigbtn" ${team.length?'':'disabled'}>¡Luchar!</button>`;
@@ -13,7 +13,7 @@ function lobby(){const{boss,rar,team,mine,spot}=RD,left=60-new Date().getMinutes
  $('raid').querySelectorAll('.team button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,n=team.indexOf(i);if(n>=0)team.splice(n,1);else{if(team.length>=3)team.shift();team.push(i)}lobby()})}
 function fight(){const{boss,rar,team}=RD,max={r:1600,e:3000,l:4800}[rar];
  Object.assign(RD,{hp:max,max,time:60,energy:0,cur:0,members:team.map(i=>({i,max:100+Math.round(power(i)/3),hp:100+Math.round(power(i)/3)})),warn:0,dodged:false,next:2.6,lastTap:0,over:false});
- $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">✕</button><b>${CARDS[boss][0]}</b><span id="rtime"></span></div><div class="bar2 boss"><u id="rhp"></u></div>
+ $('raid').innerHTML=`<div class="rhead"><button class="x" id="rx">${ICON.close}</button><b>${CARDS[boss][0]}</b><span class="pill">${ICON.timer}<span id="rtime"></span></span></div><div class="bar2 boss"><u id="rhp"></u></div>
  <div id="arena"><img class="rboss" id="rimg" src="${creatureImg(boss).src}" alt=""><div id="warn" hidden>¡Cuidado!</div><div id="weak" hidden></div><p class="tip">Toca para atacar. ¡El punto brillante hace triple daño!</p></div>
  <div class="mine"><img id="rmine" alt=""><div><b id="rname"></b><div class="bar2"><u id="rmhp"></u></div><div class="bar2 en"><u id="ren"></u></div></div></div>
  <div class="row"><button id="rdodge" class="s">Esquivar</button><button id="rspell">Hechizo</button></div>`;
@@ -31,7 +31,7 @@ function step(){if(!RD||RD.over||document.hidden)return;RD.time-=.1;RD.next-=.1;
  else if(RD.next<=0){RD.warn=1;RD.dodged=false;RD.next=2.2+Math.random()*1.6;$('warn').hidden=false}
  RD.weak-=.1;const w=$('weak');if(RD.weak<=0){if(w.hidden){w.hidden=false;w.style.left=25+Math.random()*50+'%';w.style.top=25+Math.random()*45+'%';RD.weak=1.3}else{w.hidden=true;RD.weak=1.5+Math.random()*2}}
  if(RD.time<=0)return finish(false);rpaint()}
-function rpaint(){if(!RD||RD.over)return;const m=RD.members[RD.cur];$('rhp').style.width=Math.max(0,RD.hp/RD.max*100)+'%';$('rtime').textContent=`⏱ ${Math.ceil(RD.time)} s`;$('rmhp').style.width=m.hp/m.max*100+'%';$('ren').style.width=RD.energy+'%';$('rspell').disabled=RD.energy<100;
+function rpaint(){if(!RD||RD.over)return;const m=RD.members[RD.cur];$('rhp').style.width=Math.max(0,RD.hp/RD.max*100)+'%';$('rtime').textContent=`${Math.ceil(RD.time)} s`;$('rmhp').style.width=m.hp/m.max*100+'%';$('ren').style.width=RD.energy+'%';$('rspell').disabled=RD.energy<100;
  if($('rmine').dataset.i!=m.i){$('rmine').dataset.i=m.i;$('rmine').src=creatureImg(m.i).src;$('rname').textContent=`${CARDS[m.i][0]} · ${power(m.i)}`}}
 function finish(win){const r=RD;if(r.over)return;r.over=true;clearInterval(r.timer);
  if(!win){sfx('fail');closeRaid();return show('<h2>La grieta resiste</h2><p>Sube de nivel a tus criaturas o usa el elemento que le hace daño extra. Puedes volver a intentarlo.</p><button onclick="hide()">Vale</button>')}

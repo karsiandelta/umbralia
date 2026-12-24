@@ -11,7 +11,9 @@ const MapStyle=(()=>{
   [173,209,158,6],
   [250,128,114,8],[0,146,70,8],
   [187,187,187,255],[153,153,153,255],[170,170,170,255]];
- const DAY={0:[126,203,148],1:[244,232,196],2:[255,214,128],3:[168,150,214],4:[70,184,240],5:[96,192,112],6:[58,160,98],7:[108,204,128],8:[196,226,178],9:[72,158,150]};
+ const DAY={0:[146,207,152],1:[242,234,208],2:[248,218,150],3:[168,188,160],4:[92,186,232],5:[112,194,118],6:[78,168,104],7:[124,204,132],8:[208,228,186],9:[120,172,140]};
+ // Tejados suaves: cada manzana coge uno de estos tonos
+ const ROOFS=[[226,200,176],[206,196,224],[190,210,206],[232,214,184]];
  const lut=new Map();
  function kind(r,g,b){const key=(r>>2)<<12|(g>>2)<<6|b>>2;let v=lut.get(key);if(v!==undefined)return v;
   let best=90;v=255;for(const q of REF){const d=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(d<best){best=d;v=q[3]}}lut.set(key,v);return v}
@@ -38,6 +40,9 @@ const MapStyle=(()=>{
   return m}
  const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
  function paint(img){const m=classify(img),ground=canvas(),roof=canvas(),side=canvas(),g=ground.getContext('2d'),rg=roof.getContext('2d'),sg=side.getContext('2d');
+  // cada edificio (mancha suelta) coge un tono de tejado
+  const tone=new Uint8Array(N*N),st=[];for(let s=0;s<N*N;s++){if(m[s]!==3||tone[s])continue;const t=1+((s*7)^(s>>8))%ROOFS.length;tone[s]=t;st.push(s);
+   while(st.length){const i=st.pop(),x=i%N;for(const j of[x>0?i-1:-1,x<N-1?i+1:-1,i-N,i+N])if(j>=0&&j<N*N&&m[j]===3&&!tone[j]){tone[j]=t;st.push(j)}}}
   const G=g.createImageData(N,N),R=rg.createImageData(N,N),S=sg.createImageData(N,N);let buildings=0;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=i*4;let k=m[i],c=DAY[k==3?0:k];
    const n=((x*7+y*13)^(x*y))%11-5;// grano suave
@@ -47,7 +52,7 @@ const MapStyle=(()=>{
    else if(k===4&&diff!==undefined&&m[diff]!==4)c=[190,240,255];
    const flat=k===1||k===2;G.data[o]=c[0]+(flat?0:n);G.data[o+1]=c[1]+(flat?0:n);G.data[o+2]=c[2]+(flat?0:n);G.data[o+3]=255;
    if(k===3){buildings++;const border=x<1||y<1||x>N-2||y>N-2||m[i-1]!==3||m[i+1]!==3||m[i-N]!==3||m[i+N]!==3;
-    const rc=border?[236,226,255]:[178,158,228];R.data.set([rc[0]+n,rc[1]+n,rc[2]+n,255],o);S.data.set([255,255,255,255],o)}}
+    const base=ROOFS[tone[i]-1],rc=border?base.map(v=>Math.min(255,v+22)):base;R.data.set([rc[0]+n,rc[1]+n,rc[2]+n,255],o);S.data.set([255,255,255,255],o)}}
   g.putImageData(G,0,0);rg.putImageData(R,0,0);sg.putImageData(S,0,0);
   // puntos donde plantar árboles (en zonas verdes)
   const trees=[];for(let y=10;y<N-10;y+=21)for(let x=10;x<N-10;x+=21){const h=Math.abs(Math.sin(x*12.9+y*78.2)*43758.5)%1,X=x+(h*13|0)-6,Y=y+((h*977)%13|0)-6,k=m[Y*N+X];

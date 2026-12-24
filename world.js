@@ -33,8 +33,8 @@ function rift(card){const g=new THREE.Group();shadow(7,g);g.rings=[0,1,2].map(i=
 // Dibujos de criaturas convertidos en imagen (para el mapa, la captura y el combate).
 const artCache={};
 function creatureImg(i,shiny){const k=i+(shiny?'s':'');if(artCache[k])return artCache[k];const img=new Image();
- const glow=shiny?'<circle cx="50" cy="50" r="52" fill="#8affee" opacity=".25"/><path d="M8 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM88 62l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>':'';
- img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-8 -10 116 116"><defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.7" result="d"/><feFlood flood-color="#120a22"/><feComposite in2="d" operator="in" result="e"/><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".75" specularExponent="18" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="42"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="s2"/><feMerge><feMergeNode in="e"/><feMergeNode in="SourceGraphic"/><feMergeNode in="s2"/></feMerge></filter></defs>${glow}<g filter="url(#f)">${CARDS[i][3]}</g></svg>`);
+ const glow=shiny?'<circle cx="100" cy="100" r="104" fill="#8affee" opacity=".22"/><path d="M14 26l5 14 14 5-14 5-5 14-5-14-14-5 14-5zM178 122l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/>':'';
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-4 -6 208 208">${glow}${creatureArt(i,shiny)}</svg>`);
  return artCache[k]=img}
 const texCache={};
 function creatureTex(i,shiny){const k=i+(shiny?'s':'');if(texCache[k])return texCache[k];const c=document.createElement('canvas');c.width=c.height=256;const t=texCache[k]=new THREE.CanvasTexture(c);
@@ -64,7 +64,7 @@ function initWorld(){const cv=document.getElementById('cv');let r;
  try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){document.getElementById('nogl').hidden=false;return}
  r.setPixelRatio(Math.min(devicePixelRatio,1.6));const scene=new THREE.Scene(),[,horizon,tint]=skyColors();scene.background=skyTexture();scene.fog=new THREE.Fog(horizon,260,560);
  const cam=new THREE.PerspectiveCamera(52,1,1,1400);scene.add(new THREE.HemisphereLight('#dfe6ff','#3a5a40',.95));const sun=new THREE.DirectionalLight('#ffe2b0',.6);sun.position.set(60,120,40);scene.add(sun);
- const ground=mesh(new THREE.PlaneGeometry(2400,2400),basic(new THREE.Color('#7ecb94').multiply(new THREE.Color(tint))),0,-.4,0,scene);ground.rotation.x=-Math.PI/2;
+ const ground=mesh(new THREE.PlaneGeometry(2400,2400),basic(new THREE.Color('#92cf98').multiply(new THREE.Color(tint))),0,-.4,0,scene);ground.rotation.x=-Math.PI/2;
  const tiles=new THREE.Group(),trees=new THREE.Group(),player=wizard(av());player.scale.setScalar(1.25);scene.add(tiles,trees,player);
  const reach=flatRing(REACH-1,REACH,'#ffffff',.55,scene,.6),pulse=flatRing(.9,1,'#ffffff',.5,scene,.7);
  const n=160,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=hash(i,1)*300-150;pos[i*3+1]=3+hash(i,2)*30;pos[i*3+2]=hash(i,3)*300-150}
@@ -118,8 +118,8 @@ function buildTile({k,img,tx,ty}){const G=W.geo;if(!G.cache.has(k))return;let t;
  const g=new THREE.Group(),s=G.size,plane=new THREE.PlaneGeometry(s,s),aniso=W.r.capabilities.getMaxAnisotropy();
  const tex=c=>{const x=new THREE.CanvasTexture(c);x.anisotropy=aniso;return x},lay=(m,y)=>{const p=mesh(plane,m,0,y,0,g);p.rotation.x=-Math.PI/2;return p};
  lay(basic(W.tint,{map:tex(t.ground)}),0);
- if(t.buildings>40){const st=tex(t.side),rt=tex(t.roof),side=basic(new THREE.Color('#7b64bd').multiply(W.tint),{map:st,alphaTest:.5}),H=3.6;
-  g.userData.walls=[];for(let i=1;i<=8;i++){lay(side,i*H/9);g.userData.walls.push(g.children.at(-1))}lay(basic(W.tint,{map:rt,alphaTest:.5}),H)}
+ if(t.buildings>40){const st=tex(t.side),rt=tex(t.roof),side=basic(new THREE.Color('#9c8c92').multiply(W.tint),{map:st,alphaTest:.5}),H=1.3;
+  g.userData.walls=[];for(let i=1;i<=3;i++){lay(side,i*H/4);g.userData.walls.push(g.children.at(-1))}lay(basic(W.tint,{map:rt,alphaTest:.5}),H)}
  if(t.trees.length)g.add(forest(t.trees,s));
  g.position.set(G.o.x+(tx+.5-G.fx)*s,0,G.o.y+(ty+.5-G.fy)*s);W.tiles.add(g);G.cache.set(k,g);detailTile(k,g,...G.at.split(',').map(Number));
  if(!W.streets){W.streets=true;document.getElementById('osm').hidden=false;syncWorld()}}

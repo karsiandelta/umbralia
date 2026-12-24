@@ -33,10 +33,23 @@ function headGroup(a){const h=new THREE.Group(),sm=new THREE.MeshBasicMaterial({
  if(a.style==='largo'){[-1.35,1.35].forEach(x=>mesh(cyl(.35,.55,3.2),hm,x,-1,-.45,h));mesh(box(2.5,3,.6),hm,0,-1.2,-1.35,h)}
  if(a.style==='moño')mesh(ball(.75,1),hm,0,2,-1,h);
  if(a.glasses){const gm=new THREE.MeshBasicMaterial({color:'#1b1b2b'});[-.55,.55].forEach(x=>mesh(new THREE.TorusGeometry(.38,.06,6,20),gm,x,.22,1.3,h));mesh(box(.35,.07,.07),gm,0,.27,1.32,h)}
- if(a.hat){mesh(cyl(2.1,2.1,.2,16),mat(a.robe),0,1.55,-.35,h);mesh(cone(1.45,2.8,12),mat(a.robe),0,3,-.4,h)}
+ if(a.hat){const hc=new THREE.MeshLambertMaterial({color:a.robe}),gc=new THREE.MeshLambertMaterial({color:'#ffd34d'});
+  mesh(cyl(2.25,2.35,.22,24),hc,0,1.55,-.35,h);mesh(cyl(1.3,1.48,.45,20),gc,0,1.88,-.37,h);mesh(cyl(.6,1.32,1.7,20),hc,0,2.9,-.42,h);
+  const tip=mesh(cone(.62,1.5,16),hc,.25,4.3,-.5,h);tip.rotation.z=-.4;mesh(new THREE.OctahedronGeometry(.36),new THREE.MeshBasicMaterial({color:'#fff2a0'}),0,1.95,1.12,h)}
  return h}
-function wizard(a){const g=new THREE.Group();g.legs=[-.7,.7].map(x=>mesh(box(.9,2.2,1),mat('#2b2158'),x,1.1,0,g));
- mesh(cyl(1,2.3,4),mat(a.robe),0,3.8,0,g);mesh(cyl(1.75,1.95,.4),mat('#ffd34d'),0,2.9,0,g);
- [-1,1].forEach(s=>{mesh(cyl(.35,.5,2.6),mat(a.robe),s*1.55,4.4,0,g).rotation.z=s*.5;mesh(ball(.42,1),mat(a.skin),s*2.2,3.2,0,g)});
- const h=headGroup(a);h.scale.setScalar(a.face?1.25:1.05);h.position.y=7.5;g.add(h);
- mesh(cyl(.16,.16,7),mat('#8a6240'),2.4,3.8,.1,g);mesh(ball(.6),new THREE.MeshBasicMaterial({color:'#7ff7ff'}),2.4,7.5,.1,g);return g}
+// Contorno oscuro (una copia algo mayor vista por dentro): hace que el personaje destaque en el mapa.
+const outlineMat=new THREE.MeshBasicMaterial({color:'#1b1038',side:THREE.BackSide});
+function outline(o,k=1.09){const m=new THREE.Mesh(o.geometry,outlineMat);m.scale.setScalar(k);o.add(m);return o}
+function wizard(a){const g=new THREE.Group(),soft=c=>new THREE.MeshLambertMaterial({color:c}),robe=soft(a.robe),gold=soft('#ffd34d'),
+ dark=soft(new THREE.Color(a.robe).multiplyScalar(.55)),leather=soft('#6a4028');
+ const m=(geo,mm,x,y,z,parent=g)=>outline(mesh(geo,mm,x,y,z,parent));
+ g.legs=[-.65,.65].map(x=>{const l=m(box(.75,1.7,.85),soft('#33285e'),x,1.2,0);mesh(box(.95,.65,1.4),leather,0,-.85,.22,l);return l});
+ m(cyl(1.05,2.15,3.5,18),robe,0,3.75,0);mesh(cyl(2.17,2.26,.45,18),gold,0,2.1,0,g);mesh(box(.3,3.1,.12),gold,0,3.7,1.62,g).rotation.x=-.3;
+ mesh(cyl(1.6,1.72,.45,18),leather,0,3.25,0,g);mesh(box(.6,.55,.2),gold,0,3.25,1.72,g);
+ const cape=m(cyl(1.25,2.55,4.1,18),dark,0,3.55,-.55);cape.scale.z=.45;mesh(cyl(1.15,1.35,.5,18),gold,0,5.4,-.05,g);
+ [-1,1].forEach(s=>{const arm=m(cyl(.36,.62,2.5,10),robe,s*1.55,4.3,0);arm.rotation.z=s*.55;m(ball(.45,1),soft(a.skin),s*2.25,3.15,0)});
+ const h=headGroup(a);h.scale.setScalar(a.face?1.3:1.15);h.position.y=7.7;g.add(h);
+ m(cyl(.17,.2,7.2,8),soft('#8a6240'),2.45,3.9,.15);mesh(new THREE.TorusGeometry(.75,.16,8,20),gold,2.45,7.9,.15,g);
+ mesh(new THREE.OctahedronGeometry(.55),new THREE.MeshBasicMaterial({color:'#a8fff4'}),2.45,7.9,.15,g);
+ mesh(ball(1.15,1),new THREE.MeshBasicMaterial({color:'#5ee6ff',transparent:true,opacity:.28,depthWrite:false}),2.45,7.9,.15,g);
+ return g}
