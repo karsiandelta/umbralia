@@ -1,7 +1,4 @@
 /* Sistema visual de Umbralia: «noche arcana». Cambia aquí los colores y todo el juego cambia. */
-@font-face{font-family:Nunito;font-weight:500 700;src:url(fonts/nunito-700.ttf);font-display:swap}
-@font-face{font-family:Nunito;font-weight:800 900;src:url(fonts/nunito-900.ttf);font-display:swap}
-@font-face{font-family:Cinzel;font-weight:700 900;src:url(fonts/cinzel-900.ttf);font-display:swap}
 :root{--ink:#110d27;--ink2:#1b1540;--panel:#241d52;--panel2:#30276a;--line:#ffffff1f;--line2:#c9b6ff55;
  --text:#f6f3ff;--muted:#bdb4e4;--violet:#8b6cff;--violet-d:#4a2fc0;--gold:#ffcf5c;--gold-d:#c97f0a;--teal:#5ee6d0;--rose:#ff5d7a;--green:#4fd67f;
  --r:16px;--shadow:0 8px 22px #05021480;--glass:linear-gradient(180deg,#2c2366f2,#17113af2)}
@@ -104,7 +101,7 @@ select{padding:4px 6px}input[type=color]{width:56px;height:30px;padding:2px;marg
 .toast{background:var(--glass);border:2px solid var(--gold);color:#fff;font-weight:800;border-radius:22px;padding:8px 18px;animation:pop .35s;box-shadow:var(--shadow);text-align:center;font-size:14px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}.reveal{animation:flip .8s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:scale(.8);opacity:0}}@keyframes flip{0%{transform:perspective(700px) rotateY(180deg) scale(.4);filter:brightness(3)}100%{transform:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- sellos y evolución ---------- */
 .stamps{display:flex;gap:6px;justify-content:center;margin-bottom:6px}.stamps span{width:42px;height:42px;border-radius:50%;border:2px dashed #8b6cff99;display:grid;place-items:center;font:900 15px Cinzel,serif;color:var(--muted)}.stamps .ok{background:radial-gradient(circle at 35% 30%,#fff2b0,#ffc53d 55%,#d88a08);border-style:solid;border-color:#fff3c0;color:#4a2500;box-shadow:0 0 10px #ffcf5c77}
 .evo{position:relative;height:220px}.evo img{position:absolute;inset:0;margin:auto;width:200px;height:200px}.evo .from{animation:evoOut 2.2s forwards}.evo .to{opacity:0;animation:evoIn 2.2s forwards}#evoafter{opacity:0;animation:appear .5s 2.1s forwards}

@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Umbralia: cartas</title>
-<meta name="claude:search" content="Galería con los diseños de las cartas coleccionables de fantasía de Umbralia, con marco según rareza y animaciones. Se puede filtrar por rareza y ampliar cada carta.">
+<meta name="claude:search" content="Galería con las cartas coleccionables de fantasía de Umbralia, con ilustración y escenario propios, marco según rareza y versión brillante. Se filtran por rareza o elemento y se amplían.">
 <link rel="stylesheet" href="cards.css">
-<style>body{margin:0;background:#14112b;color:#fff;font:16px system-ui,sans-serif;padding:16px}h1{margin:0 0 10px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}button{font:inherit;border:0;border-radius:20px;padding:6px 14px;background:#322a63;color:#fff;cursor:pointer}button.on{background:#7c5cff}
-#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1000px}#g div{cursor:pointer}
-#z{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center}#z div{width:min(90vw,56vh)}</style></head><body>
-<h1>Cartas de Umbralia</h1><nav id="f"></nav><div id="g"></div><div id="z"><div></div></div>
-<script src="cards.js"></script><script src="creatures.js"></script><script>
-const g=document.getElementById('g'),f=document.getElementById('f'),z=document.getElementById('z');
-const show=r=>{g.innerHTML=CARDS.map((k,i)=>!r||k[1]===r?`<div data-i="${i}">${cardSVG(i)}</div>`:'').join('');[...f.children].forEach(b=>b.className=b.dataset.r===r?'on':'')};
-[['','Todas'],...Object.entries(R).map(([k,v])=>[k,v[0]])].forEach(([r,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.r=r;b.onclick=()=>show(r);f.append(b)});
-g.onclick=e=>{const d=e.target.closest('[data-i]');if(d){z.firstElementChild.innerHTML=cardSVG(+d.dataset.i);z.style.display='flex'}};z.onclick=()=>z.style.display='none';show('');
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#43309c,transparent 70%),#110d27;color:#f6f3ff;font:700 15px Nunito,system-ui,sans-serif;padding:20px 14px 40px}
+header,nav,#g{max-width:1040px;margin-left:auto;margin-right:auto}h1{font:900 28px Cinzel,Georgia,serif;margin:0 0 4px;text-align:center}header p{text-align:center;margin:0 0 16px;color:#bdb4e4}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}button{font:inherit;font-weight:900;border:1.5px solid #c9b6ff55;border-radius:22px;padding:8px 15px;background:#241d52;color:#fff;cursor:pointer;display:flex;gap:6px;align-items:center}button.on{background:linear-gradient(#a68cff,#6b47ea);border-color:#ffcf5c}
+.ico{width:18px;height:18px}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}#g div{cursor:pointer;content-visibility:auto;contain-intrinsic-block-size:auto 240px}
+#z{position:fixed;inset:0;background:#07041aee;display:none;align-items:center;justify-content:center}#z div{width:min(88vw,56vh)}</style></head><body>
+<header><h1>Cartas de Umbralia</h1><p id="n"></p></header><nav id="f"></nav><div id="g"></div><div id="z"><div class="zoom"></div></div>
+<script src="cards.js"></script><script src="creatures.js"></script><script src="art.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script>
+const g=document.getElementById('g'),f=document.getElementById('f'),z=document.getElementById('z');let filter='',shiny=false;
+const match=(k,i)=>!filter||k[1]===filter||ELEM[i]===filter;
+const show=()=>{g.innerHTML=CARDS.map((k,i)=>match(k,i)?`<div data-i="${i}">${cardSVG(i,false,shiny)}</div>`:'').join('');for(const b of f.children)b.className=(b.dataset.v==='*'?shiny:b.dataset.v===filter)?'on':''};
+const btn=(v,html)=>{const b=document.createElement('button');b.innerHTML=html;b.dataset.v=v;b.onclick=()=>{if(v==='*')shiny=!shiny;else filter=v;show()};f.append(b)};
+btn('','Todas');for(const[k,v]of Object.entries(R))btn(k,v[0]);for(const[k,v]of Object.entries(EN))btn(k,v[1]+v[0]);btn('*',ico('spark')+'Brillantes');
+document.getElementById('n').textContent=`${CARDS.length} dibujos distintos. La versión brillante es el mismo dibujo con otros colores y reflejos.`;
+g.onclick=e=>{const d=e.target.closest('[data-i]');if(d){z.firstElementChild.innerHTML=cardSVG(+d.dataset.i,false,shiny);z.style.display='flex'}};z.onclick=()=>z.style.display='none';show();
 </script></body></html>

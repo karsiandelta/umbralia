@@ -7,7 +7,10 @@ Juego de fantasía para andar por la calle: atrapa criaturas lanzando un orbe, g
 - `encounter.js`, `raid.js`, `menu.js`: captura, combates y pantallas.
 - `adventure.js`: evento del día, rastros, manadas, reto semanal, maestría, colecciones y primeros pasos.
 - `tasks.js`: encargos, sellos semanales y evoluciones.
-- `cards.js`, `creatures.js`: los 42 dibujos (36 criaturas y 6 formas despiertas) y enigmas.
+- `cards.js`, `creatures.js`: datos de las 42 cartas (36 criaturas y 6 formas despiertas) y enigmas.
+- `art.js`: ilustración y escenario propio de cada criatura. `cardart.js`: marco de la carta. `icons.js`: iconos.
+- `ui.css`: colores y piezas de la interfaz. `cartas.html` y `estilo.html`: galería de cartas y guía de estilo.
+- `fonts/`: Cinzel y Nunito (licencia libre SIL OFL, incluida).
 
 Mapa: © colaboradores de OpenStreetMap.
 
