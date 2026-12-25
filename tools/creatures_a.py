@@ -133,9 +133,10 @@ def seta():
     s.ground((.012, .018, .012), (.04, .05, .025), 'moss'); s.grass((.008, .03, .02), (.03, .09, .06), n=160)
     s.group(fur=.012, freq=34)
     s.chain('stem', [(0, .46, 0), (.05, .9, .02), (.02, 1.35, .0), (-.03, 1.62, 0)], [.3, .23, .2, .24], k=.09)
-    for i in range(9):
-        a = i*2*pi/9
-        s.chain('stem', [(.04 + cos(a)*.21, 1.16, sin(a)*.21), (.04 + cos(a)*.34, 1.0, sin(a)*.34), (.04 + cos(a)*.4, .9, sin(a)*.4)], [.04, .05, .012], k=.05, n=4)
+    s.group()
+    for i in range(48):  # anillo membranoso bajo el sombrero
+        a = i*2*pi/48; L = .13 + .05*((i*5) % 3)/3
+        s.cone('gill', (.02 + cos(a)*.21, 1.33, sin(a)*.21), (.02 + cos(a)*.3, 1.33 - L, sin(a)*.3), .032, .008, k=.022)
     s.group()
     for d, z in ((-1, .12), (1, .06), (-1, -.2), (1, -.22)):
         lift = .3 if (d == 1 and z > 0) else 0

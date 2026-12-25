@@ -54,7 +54,7 @@ def erizo():
     s = S(-.75, 61)
     s.look(5, ((.11, .17, .34), (.6, .45, .34)), (.13, .12, .14), sun=(-.65, .55, .5), sunc=(2.0, 1.65, 1.15), rimc=(1.2, .8, .55), fog=((.4, .3, .22), .04), A=(.02, .065, .016), B=(.36, .34, .28), seed=16)
     s.cam(1.5, lift=.16, aper=110, fill=.58)
-    s.mat('spine', (.09, .055, .03), (.2, .13, .07), spec=.6, gloss=35, tex=1, scale=40, bump=.006)
+    s.mat('spine', (.05, .03, .018), (.15, .095, .05), spec=.6, gloss=35, tex=1, scale=40, bump=.006)
     s.mat('tip', (.62, .52, .36), spec=.6, gloss=35, tex=4, scale=20)
     s.mat('fur', (.4, .26, .13), (.2, .12, .055), tex=1, scale=50, bump=.008)
     s.mat('skin', (.28, .15, .1), spec=.35, gloss=25, tex=5, scale=20, bump=.008)
@@ -85,15 +85,15 @@ def erizo():
     for gx in (-1, 0, 1):
         for gz in (0, 1):
             s.group()
-            for i in range(85):
+            for i in range(300):
                 th = s.rnd.uniform(.02, 1.5); ph = s.rnd.uniform(-pi, pi)
                 n = (sin(th)*sin(ph), cos(th), sin(th)*cos(ph))
                 p = (n[0]*.45, .44 + n[1]*.37, -.1 + n[2]*.54)
                 if (1 if p[0] > .15 else -1 if p[0] < -.15 else 0) != gx or (1 if p[2] > -.1 else 0) != gz: continue
                 if p[2] > .27 and p[1] < .66: continue
                 dv = nz(add(n, (0, .1, -.55)))
-                e = add(p, mul(dv, s.rnd.uniform(.17, .28)))
-                s.cone('spine', p, e, .019, .005, k=.01); s.cone('tip', lerp(p, e, .82), add(e, mul(dv, .03)), .007, .001, k=.004)
+                e = add(p, mul(dv, s.rnd.uniform(.2, .34)))
+                s.cone('spine', p, e, .014, .004, k=.006); s.cone('tip', lerp(p, e, .82), add(e, mul(dv, .03)), .007, .001, k=.004)
     for x, y, z, sc in ((-.2, .96, -.12, 1.0), (.2, .9, -.34, .85), (.02, .85, -.6, .75), (.3, .84, .06, .65), (-.34, .77, -.45, .7)):
         s.group()
         s.chain('calyx', [(x*.8, y - .22, z), (x, y - .07, z)], [.014, .016], k=.01)
@@ -195,7 +195,7 @@ def cerdito():
     s.cam(1.5, lift=.13, aper=105, fill=.56)
     s.mat('skin', (.55, .25, .18), (.4, .17, .12), spec=.3, gloss=22, tex=5, scale=22, bump=.007)
     s.mat('fuzz', (.5, .28, .17), (.34, .17, .09), tex=1, scale=55, bump=.008)
-    s.mat('stripe', (.16, .07, .03), (.24, .12, .055), tex=1, scale=55, bump=.008)
+    s.mat('stripe', (.075, .03, .012), (.12, .055, .025), tex=1, scale=55, bump=.008)
     s.mat('snout', (.62, .24, .22), spec=.55, gloss=30, tex=5, scale=28, bump=.012)
     s.mat('dark', (.06, .022, .018), tex=5)
     s.mat('hoof', (.07, .045, .03), spec=1.0, gloss=45, tex=4, scale=20)
@@ -210,18 +210,18 @@ def cerdito():
     s.ell('fuzz', (0, .55, -.2), (.37, .34, .5), k=.12)
     s.ell('fuzz', (0, .66, .24), (.28, .27, .27), k=.14)
     for d in (-1, 1):
-        for j, x in enumerate((.11, .24)):
-            s.chain('stripe', [(d*x, .9 - j*.06, .1), (d*x*1.1, .9 - j*.07, -.24), (d*x, .83 - j*.07, -.57)], [.03, .045, .022], k=.02)
+        for x, y in ((.12, .87), (.265, .775), (.355, .62)):
+            s.chain('stripe', [(d*x*.85, y, .12), (d*x, y + .02, -.22), (d*x*.85, y - .05, -.6)], [.03, .048, .02], k=.006)
     s.group(fur=.007, freq=80, flow=(0, 0, -1))
     s.ell('fuzz', (0, .74, .45), (.23, .22, .22), k=.05)
     s.chain('skin', [(0, .72, .55), (0, .655, .7), (0, .63, .77)], [.15, .108, .1], k=.06)
     s.group()
-    s.ell('snout', (0, .628, .815), (.115, .095, .052), k=.012)
+    s.ell('snout', (0, .628, .822), (.15, .125, .056), k=.008)
     for d in (-1, 1):
-        s.ell('dark', (d*.045, .63, .862), (.022, .034, .018), 0, 0, d*.25, k=.004)
+        s.ell('dark', (d*.06, .63, .875), (.03, .046, .022), 0, 0, d*.25, k=.004)
         s.eye((d*.12, .795, .635), .03, (d*.45, .05, 1), lid='skin')
-        a, b, c = (d*.1, .93, .46), (d*.23, .83, .43), (d*.34, 1.13, .46)
-        s.tri('fuzz', a, b, c, .022, k=.03); s.tri('snout', lerp(a, c, .2), lerp(b, c, .25), lerp(a, c, .8), .012, k=.008)
+        a, b, c = (d*.08, .93, .46), (d*.22, .87, .42), (d*.37, .86, .7)
+        s.tri('fuzz', a, b, c, .024, k=.03); s.tri('skin', lerp(a, c, .3), lerp(b, c, .3), lerp(a, c, .92), .02, k=.012)
         s.chain('dark', [(d*.05, .555, .78), (d*.1, .575, .73), (d*.125, .61, .68)], [.008, .009, .006], k=.006)
         for z in (.26, -.44):
             s.chain('skin', [(d*.22, .38, z), (d*.23, .2, z + .03), (d*.23, .08, z + .05)], [.11, .065, .052], k=.05)

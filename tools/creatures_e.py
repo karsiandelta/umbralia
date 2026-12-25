@@ -81,7 +81,7 @@ def libro():
     s.group(True)
     for i in range(9):
         p = (s.rnd.uniform(-1.3, 1.3), s.rnd.uniform(1.6, 2.5), s.rnd.uniform(-.7, .2))
-        s.oell('paper', p, (.085, .11, .004), (s.rnd.uniform(-1, 1), 1, 0), (s.rnd.uniform(-.6, .6), s.rnd.uniform(-.6, .6), 1), k=0)
+        s.box('paper', p, (.075, .1, .003), .002, yaw=s.rnd.uniform(-.9, .9), pitch=s.rnd.uniform(-.7, .7), roll=s.rnd.uniform(-1.2, 1.2), k=0)
     s.motes((1.0, .7, .3), 40)
     return s
 
@@ -143,15 +143,15 @@ def ciervo():
         ends += [p3]
     s.group()
     for i, e in enumerate(ends):
-        for j in range(9):
-            p = add(e, (s.rnd.gauss(0, .06), s.rnd.gauss(.02, .05), s.rnd.gauss(0, .05)))
-            s.oell('leaf' if (i + j) % 5 else 'leaf2', p, (.028, .048, .006), (s.rnd.uniform(-1, 1), s.rnd.uniform(-.2, 1), s.rnd.uniform(-.5, .5)), (s.rnd.uniform(-.5, .5), s.rnd.uniform(-.3, .6), 1), k=0)
+        for j in range(20):
+            p = add(e, (s.rnd.gauss(0, .075), s.rnd.gauss(.02, .06), s.rnd.gauss(0, .06)))
+            s.oell('leaf' if (i + j) % 5 else 'leaf2', p, (.016, .032, .004), (s.rnd.uniform(-1, 1), s.rnd.uniform(-.2, 1), s.rnd.uniform(-.5, .5)), (s.rnd.uniform(-.5, .5), s.rnd.uniform(-.3, .6), 1), k=0)
     for x, z, h, r in [(-1.45, -1.5, 3.4, .11), (1.35, -1.1, 3.4, .09), (-.85, -2.4, 3.6, .1)]:
         s.group(True)
         s.chain('bark', [(x, -.1, z), (x + .04, h*.5, z), (x - .03, h, z)], [r*1.2, r, r*.8], k=.02)
         for i in range(16):
             y = s.rnd.uniform(.1, h*.9)
-            s.oell('knot', (x + s.rnd.uniform(-r*.4, r*.4), y, z + r*.95), (r*.55, .018, .012), (1, 0, 0), (0, 0, 1), k=0)
+            s.oell('knot', (x + s.rnd.uniform(-r*.4, r*.4), y, z + r*.95), (r*.8, s.rnd.uniform(.014, .04), .016), (1, 0, 0), (0, 0, 1), k=0)
     s.motes((1.0, .9, .45), 60)
     return s
 
