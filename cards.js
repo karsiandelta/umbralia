@@ -26,5 +26,5 @@ const CARDS=[
 ['Reina del Umbral','l','Guarda la última puerta.',P('M18 96Q20 46 50 46Q80 46 82 96Z','#3a2a80')+C(50,42,19,'#f4d6c6')+P('M28 26L30 4L40 16L50 0L60 16L70 4L72 26Z','#ffb020')+C(50,18,4,'#e0455a')+eyes(42,58,42,5)+L('M43 52Q50 56 57 52','#8a3a55',3)+P('M50 66L58 78L50 92L42 78Z','#6ff'),{t:'pick',q:'Tres cofres, un solo tesoro y SOLO UN letrero dice la verdad.\nOro: «El tesoro está aquí».\nPlata: «El tesoro no está aquí».\nBronce: «El tesoro no está en el de oro».\n¿Dónde está?',o:['Oro','Plata','Bronce'],a:1,h:'Supón cada caso y cuenta cuántos letreros dicen la verdad.'}]
 ];
 
-// El dibujo de la carta está en cardart.js y las ilustraciones en art.js.
+// El dibujo de la carta está en cardart.js; las ilustraciones, en art/ (se generan con tools/make.py).
 let uid=0;

@@ -8,7 +8,7 @@ Juego de fantasía para andar por la calle: colecciona cartas resolviendo su ace
 - `adventure.js`: evento del día, rastros, manadas, reto semanal, maestría, colecciones, primeros pasos, torre y expediciones.
 - `tasks.js`: encargos, sellos semanales y evoluciones.
 - `cards.js`, `creatures.js`: datos de las 42 cartas (36 criaturas y 6 formas despiertas) y enigmas.
-- `art.js`: ilustración y escenario propio de cada criatura. `cardart.js`: marco de la carta. `icons.js`: iconos.
+- `art/`: ilustraciones (`{n}.webp`) y recortes (`s{n}.webp`), generados con `tools/make.py`. `cardart.js`: la carta. `icons.js`: iconos.
 - `ui.css`: colores y piezas de la interfaz. `cartas.html` y `estilo.html`: galería de cartas y guía de estilo.
 - `fonts/`: Cinzel y Nunito (licencia libre SIL OFL, incluida).
 

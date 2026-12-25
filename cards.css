@@ -1,13 +1,29 @@
 @font-face{font-family:Nunito;font-weight:500 700;src:url(fonts/nunito-700.ttf);font-display:swap}
 @font-face{font-family:Nunito;font-weight:800 900;src:url(fonts/nunito-900.ttf);font-display:swap}
 @font-face{font-family:Cinzel;font-weight:700 900;src:url(fonts/cinzel-900.ttf);font-display:swap}
-.tcg{display:block;width:100%;font-family:Nunito,system-ui,sans-serif}
-.tcg .cname{font-family:Cinzel,Georgia,serif;font-weight:900}.tcg .cdesc{font-weight:700}.tcg .cfoot{font-weight:900}
+/* Carta: cine oscuro. Todo se mide en cqw para que sirva igual en el álbum que a pantalla completa */
+.tcg{--rar:#a7abb3;display:block;width:100%;container-type:inline-size;position:relative;text-align:center}
+.tcg.r{--rar:#8fb4d9}.tcg.e{--rar:#b9a0dc}.tcg.l{--rar:#e6c781}
+.tcg .tc{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:5cqw;background:#09090c;box-shadow:0 0 0 1px var(--rar),0 3cqw 7cqw #000a}
+.tcg .tc::after{content:'';position:absolute;inset:2cqw;border:1px solid var(--rar);border-radius:3.400cqw;opacity:.45;pointer-events:none}
+.tcg .tart{position:absolute;left:0;top:0;width:100%;aspect-ratio:4/5;object-fit:cover;background:#0f0f14}
+.tcg .veil{position:absolute;inset:0;background:linear-gradient(#0000 55%,#09090ccc 70%,#09090c 80%)}
+.tcg .telem{position:absolute;left:6cqw;top:6cqw;width:8cqw;height:8cqw;padding:1.800cqw;box-sizing:content-box;border-radius:50%;background:#09090c99;color:var(--rar)}
+.tcg .tinfo{position:absolute;left:5cqw;right:5cqw;bottom:4.500cqw;display:flex;flex-direction:column;align-items:center}
+.tcg .tgems{display:flex;gap:3cqw;margin-bottom:2.600cqw}.tcg .tgems b{width:2.500cqw;height:2.500cqw;background:var(--rar);transform:rotate(45deg);box-shadow:0 0 2cqw var(--rar)}
+.tcg .cname{display:block;font:900 8cqw/1.1 Cinzel,Georgia,serif;letter-spacing:.02em;color:#ece6da;text-shadow:0 1px 3cqw #000}
+.tcg .cname.lg{font-size:6.800cqw}.tcg .cname.xl{font-size:5.600cqw}
+.tcg .cdesc{display:flex;align-items:center;justify-content:center;width:100%;min-height:12.500cqw;margin:2.400cqw 0 1.500cqw;padding-top:1.800cqw;border-top:1px solid;border-image:linear-gradient(90deg,#0000,var(--rar),#0000) 1;font:italic 400 5.100cqw/1.25 'Noto Serif',Georgia,serif;color:#cbc5ba}
+.tcg .cfoot{display:flex;justify-content:space-between;width:100%;font:700 3.900cqw Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rar)}
+.tcg.locked .tart{object-fit:contain;filter:brightness(0);opacity:.75;background:none}
+.tcg.locked .tc{background:radial-gradient(70% 55% at 50% 38%,#33333f,#09090c)}
+.tcg.locked .veil{background:linear-gradient(#0000 68%,#09090c 82%)}.tcg.locked .cname,.tcg.locked .cdesc{color:#77747e}
+.tcg.shiny .tart{filter:hue-rotate(38deg) saturate(1.300) brightness(1.060)}
+.tcg.shiny .holo{position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(115deg,#0000 36%,#ff7ad833 43%,#ffe66d40 49%,#6affd033 55%,#0000 63%);background-size:260% 100%;background-position:40% 0}
+img[src$="#shiny"]{filter:hue-rotate(38deg) saturate(1.300) brightness(1.060)}
 /* solo las cartas grandes se mueven: ahorra batería en el bestiario */
-.big .tcg .hero,.zoom .tcg .hero{animation:float 3.2s ease-in-out infinite}
-.tcg .spark{animation:tw 2.2s ease-in-out infinite}
-.tcg .holo{animation:holo 3.4s linear infinite}
-.big .tcg.l,.zoom .tcg.l{filter:drop-shadow(0 0 9px #ffb020aa)}.big .tcg.e,.zoom .tcg.e{filter:drop-shadow(0 0 7px #c45cffaa)}
-.big .tcg.shiny,.zoom .tcg.shiny{filter:drop-shadow(0 0 11px #8affee)}
-@keyframes float{50%{transform:translateY(-5px)}}@keyframes tw{50%{opacity:.15}}@keyframes holo{to{transform:translateX(440px)}}
+.big .tcg.shiny .holo,.zoom .tcg.shiny .holo{animation:holo 3.600s linear infinite}
+.big .tcg.l .tc,.zoom .tcg.l .tc{box-shadow:0 0 0 1px var(--rar),0 0 8cqw #e6c78155,0 3cqw 7cqw #000a}
+.big .tcg.e .tc,.zoom .tcg.e .tc{box-shadow:0 0 0 1px var(--rar),0 0 7cqw #b9a0dc44,0 3cqw 7cqw #000a}
+@keyframes holo{from{background-position:110% 0}to{background-position:-30% 0}}
 @media (prefers-reduced-motion:reduce){.tcg *{animation:none!important}}

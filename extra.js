@@ -13,7 +13,9 @@ const HOWTO=()=>`<div class="steps">${[['hero','Camina','Tu personaje anda conti
 function intro(force){try{if(!force&&localStorage.getItem('umbralia_intro2'))return;localStorage.setItem('umbralia_intro2','1')}catch(e){}
  show(`<h2>${S.walk>0||Object.keys(S.own).length?'¡Umbralia ha crecido!':'Bienvenido a Umbralia'}</h2>${HOWTO()}<p class="msg">Mira por dónde andas, no juegues conduciendo y no entres en propiedades privadas.</p><button onclick="hide()">Empezar</button>`)}
 function moveChests(){S.chests=S.chests.filter(c=>c.rift||c.pack);S.chests.forEach(c=>{c.x=S.x+6;c.y=S.y+4});while(S.chests.length<4)spawn(S.chests.length?null:'c');save();draw()}
-if('serviceWorker'in navigator&&window.self===window.top&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&window.self===window.top&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // pasado un rato, guarda las ilustraciones para jugar sin conexión
+ setTimeout(()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('art')).catch(()=>{}),20000)}
 // Actualización automática: si se publica una versión nueva, el juego se recarga solo (la partida está guardada).
 (()=>{if(window.self!==window.top||location.protocol==='file:')return;let seen=null,pending=false;
  const stamp=async()=>{try{const r=await fetch('index.html',{method:'HEAD',cache:'no-store'});return r.ok?r.headers.get('last-modified')||r.headers.get('etag'):null}catch(e){return null}};

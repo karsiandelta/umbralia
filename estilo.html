@@ -12,14 +12,14 @@
 <h3>Letras</h3><div class="tipcard"><div><b style="font-size:26px">Cinzel 900 para títulos</b><span style="font-size:16px">Nunito para todo lo demás: redonda, clara y legible en el móvil. Las dos son libres (SIL OFL).</span></div></div>
 <h3>Botones</h3><div class="r"><button>Principal</button><button class="s">Secundario</button><button class="bigbtn">Gran momento</button><button disabled>No disponible</button></div>
 <h3>Iconos propios</h3><div class="icons" id="ic"></div>
-<h3>Cartas por rareza</h3><p><small>Común: plata y remaches. Rara: azul con gemas. Épica: violeta con esquinas talladas. Legendaria: oro con filigrana y corona. Brillante: reflejos de arcoíris.</small></p><div class="cards" id="cs"></div>
+<h3>Cartas por rareza</h3><p><small>Ilustración a sangre sobre negro y un filete del color de la rareza: acero (común), azul (rara), violeta (épica) y oro (legendaria), con de uno a cuatro rombos. Brillante: otros colores y un reflejo.</small></p><div class="cards" id="cs"></div>
 <h3>Reglas de ilustración</h3><div class="steps" id="rg"></div>
 </main>
-<script src="cards.js"></script><script src="creatures.js"></script><script src="art.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script>
+<script src="cards.js"></script><script src="creatures.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script>
 const $=i=>document.getElementById(i);
 $('sw').innerHTML=['ink|Fondo','ink2|Fondo alto','panel|Panel','violet|Violeta (acción)','gold|Oro (importante)','teal|Turquesa (magia)','rose|Peligro','green|Vida y éxito','muted|Texto suave'].map(x=>{const[v,n]=x.split('|'),c=getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();return`<div><i style="background:${c}"></i><span>${n}<br><small>${c}</small></span></div>`}).join('');
 $('ic').innerHTML=Object.keys(ICON).filter(k=>k!=='close').map(k=>`<div title="${k}">${ICON[k]}</div>`).join('');
 const pick=r=>CARDS.findIndex(c=>c[1]===r);
 $('cs').innerHTML=[...['c','r','e','l'].map(r=>cardSVG(pick(r))),cardSVG(pick('r'),false,true),cardSVG(pick('e'),true)].map(s=>`<div>${s}</div>`).join('');
-$('rg').innerHTML=[['spark','Luz','Siempre desde arriba a la izquierda, con sombra fría abajo.'],['star','Contorno','Oscuro y del mismo tono que la pieza, para que se lea en el mapa.'],['eggs','Silueta','Cada criatura se reconoce solo por su forma. Cambiar el color no crea una criatura nueva.'],['map','Escenario','Cada carta tiene el suyo, y es el fondo de su encuentro.']].map(([i,t,d])=>`<div class="tipcard">${ICON[i]}<div><b>${t}</b><span>${d}</span></div></div>`).join('');
+$('rg').innerHTML=[['spark','Luz','De cine: una luz principal lateral, contraluz de color y fondo desenfocado.'],['star','Materia','Pelo, plumas, escamas, piedra y metal con textura propia.'],['eggs','Silueta','Cada criatura se reconoce solo por su forma. Cambiar el color no crea una criatura nueva.'],['map','Escenario','Cada carta tiene el suyo, con profundidad.']].map(([i,t,d])=>`<div class="tipcard">${ICON[i]}<div><b>${t}</b><span>${d}</span></div></div>`).join('');
 </script></body></html>

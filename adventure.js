@@ -76,7 +76,7 @@ const STEPS=[
  {t:'Mejora una carta en el Álbum',ok:()=>Object.values(G().lv).some(v=>v>1),r:{dust:500}},
  {t:'Camina 200 metros',ok:()=>S.walk-G().guide.walk0>=200,r:{incense:1,print:1}},
  {t:'Resuelve el enigma del mago (en Aventura)',ok:()=>G().wise>0,r:{egg:1000,dust:500}}];
-function chooseStarter(){show(`<h2>Elige tu primera carta</h2><p>Para conseguirla tendrás que resolver su enigma. Luego te acompañará por el mapa.</p><div class="starters">${STARTERS.map(i=>`<button class="s" data-i="${i}"><img alt="" src="${creatureImg(i).src}"><b>${CARDS[i][0]}</b><small style="color:${EN[ELEM[i]][2]}">${EN[ELEM[i]][1]} ${EN[ELEM[i]][0]}</small></button>`).join('')}</div>`);
+function chooseStarter(){show(`<h2>Elige tu primera carta</h2><p>Para conseguirla tendrás que resolver su enigma. Luego te acompañará por el mapa.</p><div class="starters">${STARTERS.map(i=>`<button class="s" data-i="${i}">${cardSVG(i)}<small style="color:${EN[ELEM[i]][2]}">${EN[ELEM[i]][1]} ${EN[ELEM[i]][0]}</small></button>`).join('')}</div>`);
  $('box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;openCard({card:i,starter:true,cancel:chooseStarter,done:()=>{const g=G();S.own[i]=1;g.count[i]=1;g.seen[i]=2;g.buddy=i;g.ess[i]=10;g.dust+=300;g.stats.caught++;g.stats.solved++;g.guide={step:0,walk0:S.walk,caught0:g.stats.caught};save();draw();sfx('win');burst();
    show(`<h2>¡Tu primera carta!</h2><div class="big reveal">${cardSVG(i)}</div><p class="msg">${CARDS[i][0]} se une a ti</p><div class="row"><button onclick="hide()">Empezar</button></div>`)}})})}
 const isNew=()=>!G().guide&&!G().stats.caught&&!Object.keys(S.own).length;

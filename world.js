@@ -30,15 +30,13 @@ function shrineState(g,state){const col={ready:'#5ff2ff',used:'#c08bff',far:'#5f
 function rift(card){const g=new THREE.Group();shadow(7,g);g.rings=[0,1,2].map(i=>{const m=mesh(new THREE.TorusGeometry(7-i*1.4,.6,6,28),basic(['#ff4f7b','#b44dff','#ffd34d'][i],{transparent:true,opacity:.85}),0,13,0,g);return m});
  g.beam=mesh(new THREE.CylinderGeometry(3,6,50,16,1,true),basic('#ff4f7b',{transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}),0,25,0,g);
  g.boss=sprite(card,13);g.boss.position.y=13;g.add(g.boss);return g}
-// Dibujos de criaturas convertidos en imagen (para el mapa, la captura y el combate).
+// Recortes de las ilustraciones (para el mapa, el equipo y el combate). Se piden solo cuando hacen falta.
 const artCache={};
-function creatureImg(i,shiny){const k=i+(shiny?'s':'');if(artCache[k])return artCache[k];const img=new Image();
- const glow=shiny?'<circle cx="100" cy="100" r="104" fill="#8affee" opacity=".22"/><path d="M14 26l5 14 14 5-14 5-5 14-5-14-14-5 14-5zM178 122l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#fff"/>':'';
- img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-4 -6 208 208">${glow}${creatureArt(i,shiny)}</svg>`);
- return artCache[k]=img}
+function creatureImg(i,shiny){const k=i+(shiny?'s':'');if(artCache[k])return artCache[k];const img=new Image();img.src=cutSrc(i,shiny);return artCache[k]=img}
 const texCache={};
 function creatureTex(i,shiny){const k=i+(shiny?'s':'');if(texCache[k])return texCache[k];const c=document.createElement('canvas');c.width=c.height=256;const t=texCache[k]=new THREE.CanvasTexture(c);
- const img=creatureImg(i,shiny),draw=()=>{c.getContext('2d').drawImage(img,0,0,256,256);t.needsUpdate=true};img.complete&&img.naturalWidth?draw():img.addEventListener('load',draw);return t}
+ const img=creatureImg(i,shiny),draw=()=>{const g=c.getContext('2d');if(shiny)g.filter=SHINY_FILTER;g.drawImage(img,0,0,256,256);t.needsUpdate=true};
+ if(img.complete&&img.naturalWidth)draw();else{img.addEventListener('load',draw);img.addEventListener('error',()=>{delete texCache[k];delete artCache[k]})}return t}
 function sprite(i,size,shiny){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:creatureTex(i,shiny),transparent:true,fog:false,alphaTest:.05}));s.scale.set(size,size,1);return s}
 function wildMesh(w){const g=new THREE.Group(),col=R[CARDS[w.id][1]][1];shadow(4,g);g.ring=flatRing(4.6,5.4,col,.9,g);g.pic=sprite(w.id,12,w.shiny);g.pic.material.depthTest=false;g.pic.renderOrder=2;g.pic.position.y=6.5;g.add(g.pic);g.born=performance.now();return g}
 // Árboles de fantasía para las zonas verdes. Las piezas se comparten y se dibujan en grupo para que el móvil vaya fluido.
