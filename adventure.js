@@ -124,9 +124,8 @@ function petBuddy(){const g=G(),b=g.buddy;sfx('spin');const img=$('budimg');img.
  const gifts=[{dust:250},{lupa:1},{dust:400},{lupa:2},{incense:1}],r=gifts[rnd(gifts.length)];give(r);if(hearts(b)>=3&&Math.random()<.2&&g.prints<5){g.prints++;toast('¡También ha olfateado una huella misteriosa!')}
  save();burst();toast(`${CARDS[b][0]} te regala: ${rewardList(r)}`);setTimeout(()=>{if($('screen').dataset.n==='aventura'&&!$('screen').hidden)openScreen('aventura')},700)}
 // ---------- El enigma del mago: uno al día, se puede hacer en casa ----------
-function seeded(n,fn){const real=Math.random;let s=n%233280||1;Math.random=()=>(s=(s*9301+49297)%233280)/233280;try{return fn()}finally{Math.random=real}}
 const riddleHtml=()=>{const done=G().riddle.day===day()&&G().riddle.done;return`<div class="item"><div><b>El enigma del mago</b><small>${done?'Resuelto. Mañana habrá otro.':'Uno nuevo cada día, sin salir de casa. Premio: una lupa y polvo; cada tres resueltos, una huella.'}${G().wise?` Llevas ${G().wise} resueltos.`:''}</small></div><button id="riddle" ${done?'disabled':''}>${done?ico('check'):'Resolver'}</button></div>`};
-function dailyRiddle(){const g=G();if(g.riddle.day!==day())g.riddle={day:day(),done:0,p:seeded(dayNumber()*7919,()=>repeatPuzzle('r'))};if(g.riddle.done)return;
+function dailyRiddle(){const g=G();if(g.riddle.day!==day())g.riddle={day:day(),done:0,p:repeatPuzzle('r')};if(g.riddle.done)return;
  show('<h2>El enigma del mago</h2><div id="pz"></div><p class="msg" id="msg"></p><button class="s" onclick="hide()">Más tarde</button>');
  runPuzzle($('pz'),g.riddle.p,t=>$('msg').textContent=t,()=>{g.riddle.done=1;g.wise++;g.stats.wise=g.wise;g.stats.solved++;advance('wise',1);const third=g.wise%3===0;give(third?{print:1,dust:300}:{lupa:1,dust:300});gain(80);checkMedals();save();hide();burst();sfx('win');toast(third?'¡Bien resuelto! +1 huella y 300 de polvo':'¡Bien resuelto! +1 lupa y 300 de polvo');openScreen('aventura')})}
 // ---------- Pantallas ----------
@@ -186,7 +185,7 @@ const EXTRA_QUESTS=[['spin','Gira 3 santuarios',3],['wise','Resuelve el enigma d
 function setQuests(){const n=dayNumber(),a=n%EXTRA_QUESTS.length,b=(a+1+n%(EXTRA_QUESTS.length-1))%EXTRA_QUESTS.length;QUESTS.splice(0,QUESTS.length,['walk','Camina 500 m',500],['catch','Resuelve 5 cartas',5],EXTRA_QUESTS[a],EXTRA_QUESTS[b])}
 setQuests();
 {const base=quests;quests=function(){if(!S.q||S.q.day!==day())setQuests();return base()}}
-// ---------- Más enigmas, sin repetir hasta haberlos visto todos ----------
+// ---------- Más enigmas (el mazo de retos.js los reparte) ----------
 const RIDDLES=[
  ['Todos me pisan y yo no piso a nadie; todos preguntan por mí y yo no pregunto por nadie. ¿Qué soy?',['camino','el camino','un camino','calle','la calle'],'Lo usas para llegar.'],
  ['Tengo hojas y no soy árbol, tengo lomo y no soy caballo. ¿Qué soy?',['libro','el libro','un libro'],'Se lee.'],
@@ -210,8 +209,6 @@ const RIDDLES=[
  ['Tengo cabeza y cola de metal, pero no tengo cuerpo. ¿Qué soy?',['moneda','la moneda','una moneda'],'Se guarda en el bolsillo.'],
  ['Cuantos más pasos das, más dejas atrás. ¿Qué son?',['huellas','las huellas','pasos','los pasos','pisadas','las pisadas'],'Míralas en la arena.'],
  ['Se rompe cada mañana y nadie lo barre. ¿Qué es?',['alba','el alba','dia','el dia','amanecer','el amanecer'],'Ocurre cuando sale el sol.']];
-{const base=repeatPuzzle;repeatPuzzle=function(rar){if(Math.random()>.6)return base(rar);const g=G();g.usedRiddles=g.usedRiddles||[];let free=RIDDLES.map((r,i)=>i).filter(i=>!g.usedRiddles.includes(i));
- if(!free.length){g.usedRiddles=[];free=RIDDLES.map((r,i)=>i)}const i=free[Math.random()*free.length|0];g.usedRiddles.push(i);const[q,a,h]=RIDDLES[i];return{t:'text',q,a,h}}}
 // ---------- Flecha en el paso de la guía hacia lo que hay que buscar ----------
 function guideHint(){const left=guideLeft(),chip=$('guidechip');if(chip.hidden||left[0]!==1)return;const list=visibleSpots().filter(s=>!s.rift);if(!list.length)return;
  const d=Math.min(...list.map(dist)),t=`<b>Paso ${STEPS.length-left.length+1}/${STEPS.length}</b> ${STEPS[left[0]].t}<small> · el más cercano, a ${Math.round(d/5)*5} m</small>`;if(chip.innerHTML!==t)chip.innerHTML=t}

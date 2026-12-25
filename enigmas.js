@@ -122,7 +122,9 @@ const PUZZLES={
  PUZZLES[p.t](z,p,say,()=>win(fails),()=>{fails++;miss&&miss(fails);if(fails>=2&&p.h)setTimeout(()=>say('Pista: '+p.h),1200)})}}
 // ---------- Abrir una carta del mapa ----------
 // o = {card, shiny, wild?, chest?, trail?, starter?, done?}
-const cardPuzzle=(i,holder)=>{if(!S.own[i]&&!S.go.count?.[i])return PUZ[i];
+const cardPuzzle=(i,holder)=>{if(!S.own[i]&&!S.go.count?.[i]){if(!holder)return PUZ[i];
+  // la mitad de las cartas nuevas traen su enigma propio y la otra mitad un reto del mazo
+  return holder.p||(holder.p=Math.random()<.5?PUZ[i]:repeatPuzzle(CARDS[i][1]))}
  let p=holder?.p;for(let k=0;k<20&&(!p||p.t===PUZ[i].t&&p.t!=='text'&&p.t!=='pick'||p.q&&p.q===PUZ[i].q);k++)p=repeatPuzzle(CARDS[i][1]);if(holder)holder.p=p;return p};
 function openCard(o){const i=o.card,rar=CARDS[i][1],known=S.go.seen[i]===2||S.own[i],p=cardPuzzle(i,o.wild||o.chest||(o.trail&&S.go.trail));let hinted=false,done=false;
  show(`<h2 style="color:${R[rar][1]}">${known?CARDS[i][0]:o.starter?CARDS[i][0]:'Carta sellada'}</h2><p class="rar">${R[rar][0]} · ${EN[ELEM[i]][1]} ${EN[ELEM[i]][0]}${o.shiny?' · '+ico('spark')+' brillante':''}${S.own[i]?' · repetida: reto nuevo':''}</p><div id="pz"></div><p class="msg" id="msg"></p><div class="row">${p.h?`<button class="s" id="lupa"></button>`:''}<button class="s" id="later">${o.starter?'Elegir otra':o.duty||'Dejarla para luego'}</button></div>`);
