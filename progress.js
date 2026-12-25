@@ -2,7 +2,7 @@
 const XP={c:10,r:25,e:60,l:150},TITLES=['Aprendiz','Rastreador','Explorador','Guardián','Hechicero','Archimago','Leyenda'];
 const QUESTS=[['walk','Camina 500 m',500],['catch','Resuelve 5 cartas',5],['spin','Gira 3 santuarios',3],['clean','Resuelve 2 a la primera',2]];
 const MEDALS=[['caught','Coleccionista de cartas',[10,50,200]],['species','Sabio del álbum',[10,25,42]],['km','Caminante (km)',[5,25,100]],['spins','Peregrino de santuarios',[10,60,250]],
- ['hatched','Abridor de sobres',[3,15,50]],['raids','Cierra grietas',[1,10,40]],['solved','Maestro de enigmas',[5,25,100]],['shiny','Brillo raro',[1,5,20]]];
+ ['hatched','Abridor de sobres',[3,15,50]],['raids','Libera guardianes',[1,10,40]],['solved','Maestro de enigmas',[5,25,100]],['shiny','Brillo raro',[1,5,20]]];
 const RELIC=300;
 const level=()=>Math.floor(Math.sqrt((S.xp||0)/40))+1,floorXP=l=>40*(l-1)**2;
 const title=()=>TITLES[Math.min(TITLES.length-1,Math.floor((level()-1)/3))];

@@ -30,7 +30,7 @@ function shrineState(g,state){const col={ready:'#5ff2ff',used:'#c08bff',far:'#5f
 function rift(card){const g=new THREE.Group();shadow(7,g);g.rings=[0,1,2].map(i=>{const m=mesh(new THREE.TorusGeometry(7-i*1.4,.6,6,28),basic(['#ff4f7b','#b44dff','#ffd34d'][i],{transparent:true,opacity:.85}),0,13,0,g);return m});
  g.beam=mesh(new THREE.CylinderGeometry(3,6,50,16,1,true),basic('#ff4f7b',{transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}),0,25,0,g);
  g.boss=sprite(card,13);g.boss.position.y=13;g.add(g.boss);return g}
-// Recortes de las ilustraciones (para el mapa, el equipo y el combate). Se piden solo cuando hacen falta.
+// Recortes de las ilustraciones (para el mapa y el equipo). Se piden solo cuando hacen falta.
 const artCache={};
 function creatureImg(i,shiny){const k=i+(shiny?'s':'');if(artCache[k])return artCache[k];const img=new Image();img.src=cutSrc(i,shiny);return artCache[k]=img}
 const texCache={};

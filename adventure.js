@@ -1,5 +1,5 @@
 // Aventura: motivos para salir y para volver. Evento del día, rastros, manadas, reto semanal,
-// maestría, colecciones, primeros pasos y combate por estrellas. Nada se pierde por no entrar y nada se paga.
+// maestría, colecciones y primeros pasos. Nada se pierde por no entrar y nada se paga.
 const G=()=>S.go;
 (()=>{const g=S.go,d={count:{},sets:{},prints:1,printDay:'',trail:null,week:null,firstCatch:'',firstSpin:'',combo:0,best:0,guide:null,swarmAt:0,floor:1,exp:[],love:{},petDay:'',riddle:{day:'',done:0,p:null},wise:0,log:{day:'',caught:0,spins:0,walk:0,prev:null}};for(const k in d)if(g[k]===undefined)g[k]=d[k]})();
 // ---------- Evento de cada día de la semana y hora mágica ----------
@@ -148,12 +148,11 @@ MEDALS.push(['trails','Sigue las huellas',[1,10,40]],['wise','Aprendiz del mago'
 setTimeout(()=>{try{if(localStorage.getItem('umbralia_news4'))return;const used=S.walk>0||G().stats.caught>0;if(used&&$('modal').style.display==='flex')return;localStorage.setItem('umbralia_news4','1');if(!used||busyScreen())return}catch(e){return}
  show(`<h2>Novedades</h2><p><b>Ya no se capturan criaturas:</b> las cartas aparecen selladas y se consiguen resolviendo su acertijo o puzle.</p><p>Tus cartas siguen contigo. Los orbes y la miel se han cambiado por polvo y lupas, que dan pistas.</p><p>En <b>Aventura</b> tienes el enigma del mago, los rastros y la torre.</p><button id="newsgo">Ver Aventura</button> <button class="s" onclick="hide()">Luego</button>`);$('newsgo').onclick=()=>openScreen('aventura')},2500);
 // ---------- Torre del Umbral: plantas sin fin que se pueden subir desde casa ----------
-const towerHp=n=>Math.round(600*1.16**(n-1)),towerHit=n=>18*1.07**(n-1);
 const towerBoss=n=>{const r=n%10===0?'l':n%5===0?'e':n<4?'c':'r',p=CARDS.map((c,i)=>i).filter(i=>CARDS[i][1]===r&&!evolved(i));return p[chash(n,3,29)*p.length|0]};
 const towerPrize=n=>{const r={dust:80+n*40};if(n%5===0){r.s=3;r.egg=1000}else r.q=4;if(n%10===0)r.print=1;return r};
-let towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div class="item"><img alt="" src="${creatureImg(towerBoss(n)).src}"><div><b>Planta ${n}: ${CARDS[towerBoss(n)][0]}</b><small>Premio: ${rewardList(towerPrize(n))}. Cada planta es más dura: mejora a tu equipo.</small></div><button id="tower">Subir</button></div>`};
-function openTower(){const n=G().floor,boss=towerBoss(n),mine=Object.keys(S.own).map(Number).filter(i=>S.own[i]).sort((a,b)=>power(b)*advantage(b,boss)-power(a)*advantage(a,boss));
- if(!mine.length)return toast('Primero consigue una carta');RD={spot:{tower:n,name:`Torre del Umbral · planta ${n}`},boss,rar:CARDS[boss][1],team:mine.slice(0,3),mine};closeScreen();$('raid').hidden=false;lobby()}
+let towerHtml=()=>{const n=G().floor;return`<h3>Torre del Umbral</h3><div class="item"><img alt="" src="${creatureImg(towerBoss(n)).src}"><div><b>Planta ${n}: ${CARDS[towerBoss(n)][0]}</b><small>Premio: ${rewardList(towerPrize(n))}. Cada planta trae una maraña más enredada.</small></div><button id="tower">Subir</button></div>`};
+function openTower(){const n=G().floor,boss=towerBoss(n),mine=ownCards();
+ if(!mine.length)return toast('Primero consigue una carta');RD={spot:{tower:n,name:`Torre del Umbral · planta ${n}`},boss,rar:CARDS[boss][1],team:bestTeam(mine),mine};closeScreen();$('raid').hidden=false;lobby()}
 function towerEnd(win,n,boss){closeRaid();if(!win){sfx('fail');return show(`<h2>Planta ${n}</h2><p>Aún resiste. Mejora tus cartas en el Álbum o elige las que le hacen daño extra.</p><button onclick="hide()">Vale</button>`)}
  const r=towerPrize(n),g=G();g.floor=n+1;advance('tower',1);give(r);gain(30+n*5);g.stats.floors=n;checkMedals();save();sfx('level');burst();draw();
  show(`<h2>¡Planta ${n} superada!</h2><img class="rboss" alt="" src="${creatureImg(boss).src}"><p class="msg">${rewardList(r)}</p><button onclick="hide();openScreen('aventura')">Seguir</button>`)}
@@ -224,7 +223,7 @@ for(const k in S.own)G().count[k]=Math.max(G().count[k]||0,S.own[k]||0);
 // ---------- Todo no de golpe: la torre y las expediciones se abren al subir de nivel ----------
 const UNLOCK={exp:2,tower:3};
 const locked=(title,lv,text)=>`<h3>${title}</h3><div class="item">${ico('lock')}<div><b>Se abre en el nivel ${lv}</b><small>${text}</small></div></div>`;
-{const t=towerHtml;towerHtml=function(){return level()<UNLOCK.tower?locked('Torre del Umbral',UNLOCK.tower,'Combates planta a planta, sin salir de casa.'):t()};
+{const t=towerHtml;towerHtml=function(){return level()<UNLOCK.tower?locked('Torre del Umbral',UNLOCK.tower,'Marañas planta a planta, sin salir de casa.'):t()};
  const e=expHtml;expHtml=function(){return level()<UNLOCK.exp?locked('Expediciones',UNLOCK.exp,'Tus cartas salen a buscar premios por ti.'):e()};
  const o=openScreen;openScreen=function(n){o(n);const b=$('tower');if(n==='aventura'&&level()<UNLOCK.tower&&b)b.remove()};
  const q=setQuests;setQuests=function(){q();if(level()<UNLOCK.tower)for(let i=QUESTS.length-1;i>=0;i--)if(QUESTS[i][0]==='tower'||QUESTS[i][0]==='exp'&&level()<UNLOCK.exp)QUESTS[i]=QUESTS.some(x=>x[0]==='spin')?['clean','Resuelve 2 cartas a la primera',2]:['spin','Gira 2 santuarios',2]}

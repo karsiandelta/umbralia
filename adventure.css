@@ -12,11 +12,7 @@
 .bonus{font-size:13px;color:var(--teal);margin:2px 0}
 #toasts{top:150px}
 .hearts{color:#cf8a84;font-size:15px;letter-spacing:1px;margin-right:4px}.jump{animation:jump .6s}@keyframes jump{30%{transform:translateY(-16px) scale(1.1)}60%{transform:translateY(0) scale(.95)}}
-/* punto débil del jefe */
-#weak{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid #fff27a;background:radial-gradient(#fff27acc,#fff27a22);box-shadow:0 0 22px #fff27a;animation:weak .5s infinite alternate;cursor:pointer}@keyframes weak{to{transform:scale(1.18)}}
 .hearts{color:#cf8a84;font-size:15px;letter-spacing:1px;margin-right:4px}.jump{animation:jump .6s}@keyframes jump{30%{transform:translateY(-16px) scale(1.1)}60%{transform:translateY(0) scale(.95)}}
-/* punto débil del jefe */
-#weak{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid #fff27a;background:radial-gradient(#fff27acc,#fff27a22);box-shadow:0 0 22px #fff27a;animation:weak .5s infinite alternate;cursor:pointer}@keyframes weak{to{transform:scale(1.18)}}
 body:has(#modal[style*="flex"]) #toasts,body:has(#screen:not([hidden])) #toasts{top:auto;bottom:84px}
 .dot-on{position:relative}#menubtn.dot-on{position:fixed}.dot-on::after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#ff4f6d;border:2px solid #fff;box-shadow:0 0 8px #ff4f6d}
 #box{max-height:94vh;overflow:auto}
