@@ -3,13 +3,13 @@
 <title>Umbralia</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Juego de fantasía para andar por el mapa, coleccionar cartas resolviendo acertijos y puzles, girar santuarios y cerrar grietas.">
-<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="adventure.css"><meta name="theme-color" content="#110d27"></head><body>
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="adventure.css"><meta name="theme-color" content="#0b0b0e"></head><body>
 <div id="view"><canvas id="cv"></canvas></div>
 <p id="nogl" hidden>Tu navegador no puede mostrar el mapa 3D.</p>
 <div id="hudtop"><button id="bagchip" class="chipbtn" aria-label="Mochila"><i class="lupa"></i><span id="orbs">0</span></button><div id="hint"></div><button id="north" class="round" aria-label="Mirar al norte"></button></div>
 <button id="gps" class="bigbtn" hidden>Activar GPS</button>
 <button id="hero" aria-label="Personaje"><span id="xpring"><b id="lvl">1</b></span><span><b id="ttl"></b><i class="rel"><u id="relicbar"></u></i></span></button>
-<button id="menubtn" aria-label="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#fff" stroke="#2a1470" stroke-width="2" stroke-linejoin="round"/><path d="M24 2v22H2l16-6zM24 46V24h22l-16 6z" fill="#cfc0ff"/><circle cx="24" cy="24" r="7" fill="#ffcf5c" stroke="#2a1470" stroke-width="2"/><circle cx="21.500" cy="21.500" r="2" fill="#fff"/></svg></button>
+<button id="menubtn" aria-label="Menú"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="14" opacity=".5"/><path d="M24 3l4.500 16.500L45 24l-16.500 4.500L24 45l-4.500-16.500L3 24l16.500-4.500z"/><path d="M24 3v42H24l-4.500-16.500L3 24l16.500-4.500z" fill="currentColor" fill-opacity=".35" stroke="none"/><circle cx="24" cy="24" r="3.500" fill="currentColor" stroke="none"/></svg></button>
 <button id="radar" aria-label="Cartas cerca"></button>
 <span id="osm" hidden>© colaboradores de OpenStreetMap</span>
 <section id="screen" hidden><header><h1 id="stitle"></h1></header><div id="sbody"></div><div id="house" hidden><div id="stagebox"><canvas id="stage"></canvas></div><div id="panel"></div></div><button id="sclose" class="round" aria-label="Cerrar"></button></section>

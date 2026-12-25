@@ -22,8 +22,8 @@ function cardTexture(i){const shiny=S.shiny?.[i],rar=CARDS[i][1],col={c:'#a7abb3
   t.needsUpdate=true};
  img.onload=paint;img.src=artSrc(i);paint();return t}
 function initStage(){if(H)return true;const cv=document.getElementById('stage');let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return false}
- r.setPixelRatio(Math.min(devicePixelRatio,2));const scene=new THREE.Scene();scene.background=new THREE.Color('#2a2160');
- scene.add(new THREE.HemisphereLight('#fff6e8','#4a3a60',1));const cam=new THREE.PerspectiveCamera(45,1,.5,300),root=new THREE.Group();scene.add(root);
+ r.setPixelRatio(Math.min(devicePixelRatio,2));const scene=new THREE.Scene();scene.background=new THREE.Color('#14141a');
+ scene.add(new THREE.HemisphereLight('#fff6e8','#2c2a30',1));const cam=new THREE.PerspectiveCamera(45,1,.5,300),root=new THREE.Group();scene.add(root);
  H={r,scene,cam,root,yaw:0,hero:null};let lx=null;cv.onpointerdown=e=>{lx=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>lx=null;
  cv.onpointermove=e=>{if(lx===null)return;H.yaw+=(e.clientX-lx)*.01;lx=e.clientX};
  r.setAnimationLoop(ms=>{if(!view)return;const v=cv.parentNode;if(cv.width!==Math.floor(v.clientWidth*r.getPixelRatio())){r.setSize(v.clientWidth,v.clientHeight,false);cam.aspect=v.clientWidth/v.clientHeight;cam.updateProjectionMatrix()}
@@ -32,9 +32,9 @@ function initStage(){if(H)return true;const cv=document.getElementById('stage');
   r.render(scene,cam)});return true}
 function buildStage(){if(!initStage())return;H.root.clear();H.hero=wizard(av());H.root.add(H.hero);
  if(view==='casa'){const R_=H.root,w=(geo,c,x,y,z)=>mesh(geo,mat(c),x,y,z,R_);
-  w(box(28,.6,18),'#8a6240',0,-.3,0);w(box(28,16,.6),'#4b3b8f',0,8,-9);w(box(.6,16,18),'#3d2f78',-14,8,0);w(box(.6,16,18),'#3d2f78',14,8,0);
-  w(box(14,11,.8),'#5a3a22',0,8,-8.6);const owned=CARDS.map((k,i)=>i).filter(i=>S.own[i]).sort((a,b)=>'lerc'.indexOf(CARDS[a][1])-'lerc'.indexOf(CARDS[b][1])).slice(0,8);
-  for(let n=0;n<8;n++){const x=-4.8+(n%4)*3.2,y=10.6-(n/4|0)*4.8;mesh(new THREE.PlaneGeometry(2.8,4.2),owned[n]!==undefined?new THREE.MeshBasicMaterial({map:cardTexture(owned[n])}):mat('#1d1840'),x,y,-8.1,R_)}
+  w(box(28,.6,18),'#5a412c',0,-.3,0);w(box(28,16,.6),'#33303a',0,8,-9);w(box(.6,16,18),'#29272f',-14,8,0);w(box(.6,16,18),'#29272f',14,8,0);
+  w(box(14,11,.8),'#2e1f14',0,8,-8.6);const owned=CARDS.map((k,i)=>i).filter(i=>S.own[i]).sort((a,b)=>'lerc'.indexOf(CARDS[a][1])-'lerc'.indexOf(CARDS[b][1])).slice(0,8);
+  for(let n=0;n<8;n++){const x=-4.8+(n%4)*3.2,y=10.6-(n/4|0)*4.8;mesh(new THREE.PlaneGeometry(2.8,4.2),owned[n]!==undefined?new THREE.MeshBasicMaterial({map:cardTexture(owned[n])}):mat('#121217'),x,y,-8.1,R_)}
   const cards=Object.keys(S.own).length;for(const[n,need]of ITEMS)if(cards>=need&&!(S.off||{})[n])R_.add(furniture(n));H.hero.position.set(0,0,2)}}
 function panel(){const p=document.getElementById('panel'),a=av();
  if(view==='yo'){const prev=window.self!==window.top;p.innerHTML=`<label class="file">${ICON.camera} Usar mi foto<input type="file" id="photo" accept="image/*"></label><p class="msg" id="avmsg">${prev?'En esta vista previa la foto no funciona: hazlo en la versión de GitHub.':'Foto de frente, con buena luz. No sale de tu móvil.'}</p>

@@ -18,7 +18,7 @@ function checkMedals(){for(const[k,name]of MEDALS){const t=medalTier(k);if(t>(S.
 function onWalk(d){advance('walk',d);taskEvent('walk',d);S.relic=(S.relic||0)+d;if(S.relic>=RELIC){S.relic%=RELIC;spawn('r');toast('¡Tu reliquia despierta! Cofre raro cerca');navigator.vibrate?.([100,60,100]);burst()}walkItems(d)}
 // Confeti
 function burst(){const c=document.getElementById('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const P=Array.from({length:110},()=>({x:c.width/2,y:c.height*.42,vx:(Math.random()-.5)*13,vy:-Math.random()*12-2,s:3+Math.random()*6,h:['#ffd34d','#7c5cff','#4fd8ff','#ff6fae','#7dff9b'][Math.random()*5|0],r:Math.random()*6}));let n=0;
+ const P=Array.from({length:110},()=>({x:c.width/2,y:c.height*.42,vx:(Math.random()-.5)*13,vy:-Math.random()*12-2,s:3+Math.random()*6,h:['#e6cf98','#c4a562','#fff1cf','#a8864a','#d9bc7a'][Math.random()*5|0],r:Math.random()*6}));let n=0;
  cancelAnimationFrame(burst.id);(function f(){g.clearRect(0,0,c.width,c.height);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.15;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.h;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}
   if(++n<90)burst.id=requestAnimationFrame(f);else g.clearRect(0,0,c.width,c.height)})()}
 // Sonidos propios, generados en el móvil

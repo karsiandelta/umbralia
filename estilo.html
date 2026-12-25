@@ -3,11 +3,11 @@
 <title>Umbralia: guía de estilo</title>
 <meta name="claude:search" content="Guía de estilo del juego de fantasía Umbralia: colores, letras, iconos propios, botones, paneles, marcos de carta por rareza y ejemplos de ilustración.">
 <link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="ui.css">
-<style>html,body{overflow:auto;height:auto}body{padding:20px 16px 50px;background:radial-gradient(120% 40% at 50% 0,#43309c,transparent 70%),#110d27}main{max-width:760px;margin:auto}
-.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.sw div{border-radius:14px;overflow:hidden;border:1px solid #ffffff22;background:#1b1540;font-size:12px}.sw i{display:block;height:54px}.sw span{display:block;padding:5px 8px}
-.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icons div{background:#241d52;border:1px solid #ffffff1f;border-radius:14px;padding:10px 4px;text-align:center;font-size:11px}.icons .ico{width:40px;height:40px;display:block;margin:0 auto 4px}
+<style>html,body{overflow:auto;height:auto}body{padding:20px 16px 50px;background:radial-gradient(120% 40% at 50% 0,#24242e,transparent 70%),#0b0b0e}main{max-width:760px;margin:auto}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.sw div{border-radius:10px;overflow:hidden;border:1px solid #ffffff22;background:#15151c;font-size:12px}.sw i{display:block;height:54px}.sw span{display:block;padding:5px 8px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icons div{color:#d9bc7a;background:#15151c;border:1px solid #ffffff1f;border-radius:14px;padding:10px 4px;text-align:center;font-size:11px}.icons .ico{width:40px;height:40px;display:block;margin:0 auto 4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}.r{display:flex;gap:10px;flex-wrap:wrap;align-items:center}</style></head><body><main>
-<h1>Umbralia: guía de estilo</h1><p class="center">La idea: una noche arcana. Fondos violeta profundo, dorado para lo importante y turquesa para la magia.</p>
+<h1>Umbralia: guía de estilo</h1><p class="center">La idea: cine oscuro. Negro, marfil y filetes dorados, como el marco de las cartas.</p>
 <h3>Colores</h3><div class="sw" id="sw"></div>
 <h3>Letras</h3><div class="tipcard"><div><b style="font-size:26px">Cinzel 900 para títulos</b><span style="font-size:16px">Nunito para todo lo demás: redonda, clara y legible en el móvil. Las dos son libres (SIL OFL).</span></div></div>
 <h3>Botones</h3><div class="r"><button>Principal</button><button class="s">Secundario</button><button class="bigbtn">Gran momento</button><button disabled>No disponible</button></div>
@@ -17,7 +17,7 @@
 </main>
 <script src="cards.js"></script><script src="creatures.js"></script><script src="icons.js"></script><script src="cardart.js"></script><script>
 const $=i=>document.getElementById(i);
-$('sw').innerHTML=['ink|Fondo','ink2|Fondo alto','panel|Panel','violet|Violeta (acción)','gold|Oro (importante)','teal|Turquesa (magia)','rose|Peligro','green|Vida y éxito','muted|Texto suave'].map(x=>{const[v,n]=x.split('|'),c=getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();return`<div><i style="background:${c}"></i><span>${n}<br><small>${c}</small></span></div>`}).join('');
+$('sw').innerHTML=['ink|Fondo','ink2|Fondo alto','panel|Panel','violet|Oro viejo (acción)','gold|Oro (importante)','teal|Verdín (magia)','rose|Peligro','green|Vida y éxito','muted|Texto suave'].map(x=>{const[v,n]=x.split('|'),c=getComputedStyle(document.documentElement).getPropertyValue('--'+v).trim();return`<div><i style="background:${c}"></i><span>${n}<br><small>${c}</small></span></div>`}).join('');
 $('ic').innerHTML=Object.keys(ICON).filter(k=>k!=='close').map(k=>`<div title="${k}">${ICON[k]}</div>`).join('');
 const pick=r=>CARDS.findIndex(c=>c[1]===r);
 $('cs').innerHTML=[...['c','r','e','l'].map(r=>cardSVG(pick(r))),cardSVG(pick('r'),false,true),cardSVG(pick('e'),true)].map(s=>`<div>${s}</div>`).join('');

@@ -153,4 +153,3 @@ const backURL=(rar,shiny)=>{const c=cardBack(rar,shiny);return c.url||(c.url=c.t
 const backTex={};
 wildMesh=function(w){const rar=CARDS[w.id][1],k=rar+(w.shiny?'s':''),g=new THREE.Group();shadow(3.2,g);g.ring=flatRing(4.6,5.4,R[rar][1],.9,g);
  const t=backTex[k]||(backTex[k]=new THREE.CanvasTexture(cardBack(rar,w.shiny)));g.pic=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,alphaTest:.05,depthTest:false}));g.pic.scale.set(12,12,1);g.pic.renderOrder=2;g.pic.position.y=6.5;g.add(g.pic);g.born=performance.now();return g};
-ICON.lupa=icoSVG(il('M30 30l12 12','#8a6a2a',7)+ic(20,20,14,'#bfe4ff',4)+il('M13 17q3-6 9-6','#fff',3));
