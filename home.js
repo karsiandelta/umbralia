@@ -27,7 +27,7 @@ function initStage(){if(H)return true;const cv=document.getElementById('stage');
  H={r,scene,cam,root,yaw:0,hero:null};let lx=null;cv.onpointerdown=e=>{lx=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>lx=null;
  cv.onpointermove=e=>{if(lx===null)return;H.yaw+=(e.clientX-lx)*.01;lx=e.clientX};
  r.setAnimationLoop(ms=>{if(!view)return;const v=cv.parentNode;if(cv.width!==Math.floor(v.clientWidth*r.getPixelRatio())){r.setSize(v.clientWidth,v.clientHeight,false);cam.aspect=v.clientWidth/v.clientHeight;cam.updateProjectionMatrix()}
-  if(view==='yo'){H.hero.rotation.y=H.yaw+Math.sin(ms/1400)*.25;cam.position.set(0,9,26);cam.lookAt(0,6.3,0)}
+  if(view==='yo'){H.hero.rotation.y=H.yaw+Math.sin(ms/1400)*.25;cam.position.set(0,9,23);cam.lookAt(0,7,0)}
   else{const a=Math.max(-.7,Math.min(.7,H.yaw)),d=cam.aspect<1?46:34;cam.position.set(Math.sin(a)*d,17,Math.cos(a)*d);cam.lookAt(0,5,-2)}
   r.render(scene,cam)});return true}
 function buildStage(){if(!initStage())return;H.root.clear();H.hero=wizard(av());H.root.add(H.hero);

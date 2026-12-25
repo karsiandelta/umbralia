@@ -126,7 +126,7 @@ function frame(ms){if(!W||busyScreen()||ms-W.last*1000<30)return;const t=ms/1000
  if(W.queue.length)buildTile(W.queue.shift());
  let dx=S.x-W.px,dz=S.y-W.pz;const gap=Math.hypot(dx,dz),k=gap>80?1:Math.min(1,dt*Math.max(2.5,gap/6)/(gap||1)),step=gap*k,X=W.px+dx*k,Z=W.pz+dz*k;
  if(step>.05){p.rotation.y=Math.atan2(dx,dz);W.moved=t}const walking=t-W.moved<.3;W.px=X;W.pz=Z;
- p.position.set(X,walking?Math.abs(Math.sin(t*9))*.9:Math.sin(t*2)*.25,Z);p.legs.forEach((l,i)=>l.rotation.x=walking?Math.sin(t*9+i*Math.PI)*.6:0);
+ p.position.set(X,walking?Math.abs(Math.sin(t*7))*.22:0,Z);p.legs.forEach((l,i)=>l.rotation.x=walking?Math.sin(t*7+i*Math.PI)*.55:0);if(p.arms)p.arms[0].rotation.x=walking?Math.sin(t*7+Math.PI)*.45:Math.sin(t*1.6)*.03;
  W.reach.position.set(X,.6,Z);W.pulse.position.set(X,.7,Z);const q=(t*.45)%1;W.pulse.scale.setScalar(4+q*(REACH-4));W.pulse.material.opacity=.6*(1-q);
  W.flies.position.set(X,Math.sin(t)*2,Z);W.flies.rotation.y=t*.03;
  if(W.buddy){const a=p.rotation.y+2.4,bx=X+Math.sin(a)*9,bz=Z+Math.cos(a)*9;W.buddy.position.lerp(new THREE.Vector3(bx,0,bz),Math.min(1,dt*3));W.buddy.pic.position.y=4+Math.abs(Math.sin(t*(walking?8:2)))*(walking?1.4:.6)}
